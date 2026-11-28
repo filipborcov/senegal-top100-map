@@ -1,0 +1,385 @@
+(function () {
+  "use strict";
+  var PLACES = window.PLACES || [];
+  var PHOTOS = window.PHOTOS || {};
+  var LS_KEY = "senegal-top100-struck-v1";
+  var LS_HIDE = "senegal-top100-hide-struck-v1";
+
+  var CATS = [
+    { name: "Города", color: "#2f6fed", icon: "M4 21V9h7v12 M11 21V4h9v17 M3 21h18 M14 8h3 M14 12h3 M14 16h3 M6 12h2 M6 16h2" },
+    { name: "Исторические места и ЮНЕСКО", color: "#d99a00", icon: "M12 3L21 9H3z M5 11v8 M9.5 11v8 M14.5 11v8 M19 11v8 M3 21h18" },
+    { name: "Пляжи и побережье", color: "#14b0d4", icon: "M12 4v2 M5.6 6.6l1.4 1.4 M18.4 6.6L17 8 M7.5 12a4.5 4.5 0 019 0 M2 16q2.5-3 5 0t5 0 5 0 5 0 M2 20q2.5-3 5 0t5 0 5 0 5 0" },
+    { name: "Национальные парки и природа", color: "#2e9e5b", icon: "M12 3L18 12H15L19 18H5L9 12H6z M12 18v3" },
+    { name: "Деревни и культура", color: "#d9622b", icon: "M3 12L12 4l9 8 M5 10.5V20h14v-9.5 M10 20v-5h4v5" },
+    { name: "Рынки", color: "#8e44ad", icon: "M3 9l2-5h14l2 5z M5 9v11h14V9 M9 20v-6h6v6" },
+    { name: "Рестораны", color: "#d6336c", icon: "M6 3v7a2 2 0 004 0V3 M8 3v18 M17 3c-2 2-3 5-3 8h3 M17 3v18" }
+  ];
+  var CAT = {};
+  CATS.forEach(function (c) { CAT[c.name] = c; });
+
+  var SIZES = [
+    { label: "9–10", r: 27 },
+    { label: "8–8,9", r: 18 },
+    { label: "7–7,9", r: 9 },
+    { label: "ниже 7", r: 5.5 }
+  ];
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function fmt1(n) { return (Math.round(n * 10) / 10).toFixed(1).replace(".", ","); }
+  function avgOf(p) {
+    var v = [p.own];
+    if (p.ta != null) v.push(p.ta * 2);
+    if (p.google != null) v.push(p.google * 2);
+    var s = 0; v.forEach(function (x) { s += x; });
+    return Math.round((s / v.length) * 10) / 10;
+  }
+  function radiusOf(avg) { return avg >= 9 ? 27 : avg >= 8 ? 18 : avg >= 7 ? 9 : 5.5; }
+  function gpsText(p) { return p.lat.toFixed(5) + ", " + p.lon.toFixed(5); }
+  function iconSvg(cat, color) {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="' + color + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + cat.icon + '"/></svg>';
+  }
+
+  PLACES.forEach(function (p, i) { p.avg = avgOf(p); p.order = i; p.cat = CAT[p.category] || CATS[0]; });
+  var BY_ID = {};
+  PLACES.forEach(function (p) { BY_ID[p.id] = p; });
+
+  /* ---------- state ---------- */
+  var struck = {};
+  var hideStruck = false;
+  try { (JSON.parse(localStorage.getItem(LS_KEY) || "[]") || []).forEach(function (id) { if (BY_ID[id]) struck[id] = true; }); } catch (e) {}
+  try { hideStruck = localStorage.getItem(LS_HIDE) === "1"; } catch (e) {}
+  function saveState() {
+    try {
+      localStorage.setItem(LS_KEY, JSON.stringify(Object.keys(struck)));
+      localStorage.setItem(LS_HIDE, hideStruck ? "1" : "0");
+    } catch (e) {}
+  }
+  var selectedId = null;
+
+  /* ---------- filters ---------- */
+  var fCat = $("fCat"), fReg = $("fReg"), fSort = $("fSort"), qEl = $("q");
+  fCat.innerHTML = '<option value="">Все категории</option>' + CATS.map(function (c) {
+    var n = PLACES.filter(function (p) { return p.category === c.name; }).length;
+    return '<option value="' + esc(c.name) + '">' + esc(c.name) + " (" + n + ")</option>";
+  }).join("");
+  var regions = [];
+  PLACES.forEach(function (p) { if (regions.indexOf(p.region) < 0) regions.push(p.region); });
+  fReg.innerHTML = '<option value="">Все регионы</option>' + regions.map(function (r) {
+    var n = PLACES.filter(function (p) { return p.region === r; }).length;
+    return '<option value="' + esc(r) + '">' + esc(r) + " (" + n + ")</option>";
+  }).join("");
+
+  function passes(p) {
+    if (fCat.value && p.category !== fCat.value) return false;
+    if (fReg.value && p.region !== fReg.value) return false;
+    var q = qEl.value.trim().toLowerCase();
+    if (q && (p.name + " " + p.desc + " " + p.region).toLowerCase().indexOf(q) < 0) return false;
+    return true;
+  }
+  function visiblePlaces() {
+    var arr = PLACES.filter(function (p) { return passes(p) && !(hideStruck && struck[p.id]); });
+    var s = fSort.value;
+    arr.sort(function (a, b) {
+      if (s === "name") return a.name.localeCompare(b.name, "ru");
+      if (s === "region") return a.region.localeCompare(b.region, "ru") || b.avg - a.avg;
+      if (s === "category") return a.category.localeCompare(b.category, "ru") || b.avg - a.avg;
+      if (s === "order") return a.order - b.order;
+      return b.avg - a.avg || a.order - b.order;
+    });
+    return arr;
+  }
+
+  /* ---------- legends ---------- */
+  $("legColor").innerHTML = CATS.map(function (c) {
+    return '<span class="lg-item"><span class="lg-dot" style="width:14px;height:14px;border-color:' + c.color + '"></span>' + esc(c.name) + "</span>";
+  }).join("");
+  $("legSize").innerHTML = SIZES.map(function (s) {
+    var d = Math.max(s.r * 2 * 0.6, 8);
+    return '<span class="lg-item"><span class="lg-dot" style="width:' + d + "px;height:" + d + 'px;border-color:#555"></span>' + s.label + "</span>";
+  }).join("");
+
+  /* ---------- map ---------- */
+  var map = L.map("map", { maxZoom: 19, minZoom: 5, zoomSnap: 0.5, worldCopyJump: false, tap: true });
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
+  }).addTo(map);
+  var SENEGAL_BOUNDS = L.latLngBounds([12.2, -17.7], [16.8, -11.3]);
+  map.fitBounds(SENEGAL_BOUNDS);
+  L.control.scale({ imperial: false }).addTo(map);
+
+  var cluster = L.markerClusterGroup({
+    showCoverageOnHover: false,
+    maxClusterRadius: 50,
+    disableClusteringAtZoom: 17,
+    spiderfyOnMaxZoom: false,
+    iconCreateFunction: function (c) {
+      var n = c.getChildCount();
+      var d = n < 5 ? 34 : n < 15 ? 40 : 46;
+      return L.divIcon({ html: '<div class="cl">' + n + "</div>", className: "mkwrap", iconSize: [d, d] });
+    }
+  });
+  map.addLayer(cluster);
+  var markers = {};
+
+  function makeIcon(p) {
+    var sel = selectedId === p.id;
+    var r = radiusOf(p.avg) * (sel ? 1.5 : 1);
+    var d = Math.round(r * 2);
+    var small = radiusOf(p.avg) < 9;
+    var gone = struck[p.id];
+    var c = p.cat.color;
+    var cls = "mk" + (small ? " sm" : "") + (gone ? " gone" : "") + (sel ? " sel" : "");
+    var style = "width:" + d + "px;height:" + d + "px;";
+    var inner = "";
+    if (small) {
+      style += "background:" + c + ";border-width:1.5px;";
+    } else {
+      style += "border-width:" + (d > 40 ? 4 : 3) + "px;border-color:" + c + ";";
+      if (p.photo && PHOTOS[p.id]) style += "background-image:url(" + PHOTOS[p.id] + ");";
+      else inner = iconSvg(p.cat, c);
+    }
+    return L.divIcon({
+      html: '<div class="' + cls + '" style="' + style + '">' + inner + "</div>",
+      className: "mkwrap", iconSize: [d, d], iconAnchor: [d / 2, d / 2]
+    });
+  }
+  function baseZ(p) { return Math.round((10 - p.avg) * 20); }
+  function buildMarkers() {
+    PLACES.forEach(function (p) {
+      var m = L.marker([p.lat, p.lon], { icon: makeIcon(p), zIndexOffset: baseZ(p), title: p.name, keyboard: true, riseOnHover: false });
+      m.on("click", function () { select(p.id, { fromMap: true }); });
+      markers[p.id] = m;
+    });
+  }
+  buildMarkers();
+
+  function refreshMarker(p) {
+    var m = markers[p.id];
+    m.setIcon(makeIcon(p));
+    m.setZIndexOffset(selectedId === p.id ? 100000 : baseZ(p));
+  }
+  function syncMapMarkers(list) {
+    var keep = {};
+    list.forEach(function (p) { keep[p.id] = true; });
+    var toRemove = [], toAdd = [];
+    PLACES.forEach(function (p) {
+      var has = cluster.hasLayer(markers[p.id]);
+      if (keep[p.id] && !has) toAdd.push(markers[p.id]);
+      if (!keep[p.id] && has) toRemove.push(markers[p.id]);
+    });
+    if (toRemove.length) cluster.removeLayers(toRemove);
+    if (toAdd.length) cluster.addLayers(toAdd);
+  }
+
+  /* ---------- selection / card ---------- */
+  var cardEl = $("card");
+  function toast(msg) {
+    var t = document.createElement("div");
+    t.className = "toast"; t.textContent = msg; document.body.appendChild(t);
+    setTimeout(function () { t.remove(); }, 2200);
+  }
+  function copyText(text, btn) {
+    function done() { toast("Скопировано: " + text); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) {}
+      ta.remove();
+      if (ok) done(); else window.prompt("Выделите и скопируйте:", text);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else fallback();
+  }
+  function ratingLine(p) {
+    return "TripAdvisor " + (p.ta != null ? fmt1(p.ta) : "—") + " · Google " + (p.google != null ? fmt1(p.google) : "—") + " · свой " + p.own;
+  }
+  function renderCard() {
+    var p = BY_ID[selectedId];
+    if (!p) {
+      cardEl.className = "card empty";
+      cardEl.innerHTML = "Выберите место на карте или в списке — здесь появятся фото и подробности.";
+      return;
+    }
+    cardEl.className = "card";
+    var ph = p.photo && PHOTOS[p.id]
+      ? '<div class="ph" role="img" aria-label="' + esc(p.name) + '" style="background-image:url(' + PHOTOS[p.id] + ')"></div>'
+      : '<div class="ph" style="background:' + p.cat.color + '1f">' + iconSvg(p.cat, p.cat.color) + "</div>";
+    var credit = p.photo
+      ? 'Фото: ' + esc(p.photoAuthor || "автор указан на странице файла") + (p.photoLicense ? ", " + esc(p.photoLicense) : "") +
+        ' · <a href="' + esc(p.photoPage) + '" target="_blank" rel="noopener">страница файла</a>'
+      : "Фото нет — значок категории.";
+    var osm = "https://www.openstreetmap.org/?mlat=" + p.lat + "&mlon=" + p.lon + "#map=16/" + p.lat + "/" + p.lon;
+    cardEl.innerHTML =
+      '<button class="close" type="button" aria-label="Закрыть" data-act="close">×</button>' + ph +
+      '<div class="body"><h3>' + esc(p.name) + (struck[p.id] ? " (стёрто)" : "") + "</h3>" +
+      '<div class="meta"><span style="color:' + p.cat.color + '">●</span> ' + esc(p.region) + " · " + esc(p.category) + "</div>" +
+      '<p class="desc">' + esc(p.desc) + "</p>" +
+      '<div class="avg">' + fmt1(p.avg) + ' <span class="rts">среднее</span></div>' +
+      '<div class="rts">' + esc(ratingLine(p)) + "</div>" +
+      '<div class="gps"><code class="mono">' + (p.coarse ? "≈ " : "") + gpsText(p) + '</code>' +
+      '<button class="btn" type="button" data-act="copy">Копировать</button></div>' +
+      (p.coarse ? '<div class="rts">≈ — координаты приблизительные (центр территории).</div>' : "") +
+      '<div class="btns"><button class="btn" type="button" data-act="strike">' + (struck[p.id] ? "Вернуть" : "Стереть") + "</button>" +
+      '<a class="btn" href="' + osm + '" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">Открыть в OSM</a></div>' +
+      '<div class="credit">' + credit + "</div></div>";
+  }
+  cardEl.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-act]");
+    if (!b) return;
+    var act = b.getAttribute("data-act"), p = BY_ID[selectedId];
+    if (act === "close") select(null);
+    else if (act === "copy" && p) copyText(gpsText(p), b);
+    else if (act === "strike" && p) toggleStruck(p.id);
+  });
+
+  function select(id, opts) {
+    opts = opts || {};
+    var prev = selectedId;
+    selectedId = id;
+    if (prev && BY_ID[prev]) refreshMarker(BY_ID[prev]);
+    if (id) {
+      var p = BY_ID[id];
+      refreshMarker(p);
+      if (!opts.fromMap) {
+        var m = markers[id];
+        var go = function () { map.setView([p.lat, p.lon], Math.max(map.getZoom(), 12), { animate: true }); };
+        if (cluster.hasLayer(m)) cluster.zoomToShowLayer(m, function () { map.panTo([p.lat, p.lon]); if (map.getZoom() < 12) map.setZoom(12); });
+        else go();
+        if (opts.scroll !== false) $("map").scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+    renderCard();
+    updateRowSelection();
+  }
+
+  /* ---------- list ---------- */
+  var listEl = $("list");
+  function thumbHtml(p) {
+    if (p.photo && PHOTOS[p.id]) return '<div class="thumb" style="background-image:url(' + PHOTOS[p.id] + ')"></div>';
+    return '<div class="thumb" style="background:' + p.cat.color + '1f">' + iconSvg(p.cat, p.cat.color) + "</div>";
+  }
+  function rowHtml(p) {
+    return '<div class="row' + (struck[p.id] ? " gone" : "") + (selectedId === p.id ? " sel" : "") + '" data-id="' + p.id + '" style="--cat:' + p.cat.color + '">' +
+      '<div class="c1">' + thumbHtml(p) + '<div class="tx"><div class="nm">' + esc(p.name) + '</div><div class="gpsl mono">' + (p.coarse ? "≈ " : "") + gpsText(p) +
+      ' <button type="button" data-act="copy">копировать</button></div></div></div>' +
+      '<div class="c2"><div class="rc">' + esc(p.region) + " · " + esc(p.category) + '</div><div class="ds">' + esc(p.desc) + '</div><button class="more" type="button" data-act="more" hidden>ещё</button></div>' +
+      '<div class="c3"><div class="avgv">' + fmt1(p.avg) + '</div>' +
+      '<button class="btn" type="button" data-act="strike">' + (struck[p.id] ? "Вернуть" : "Стереть") + "</button>" +
+      '<div class="rt">TripAdvisor ' + (p.ta != null ? fmt1(p.ta) : "—") + " · Google " + (p.google != null ? fmt1(p.google) : "—") + " · свой " + p.own + "</div></div></div>";
+  }
+  function updateRowSelection() {
+    var rows = listEl.querySelectorAll(".row");
+    for (var i = 0; i < rows.length; i++) rows[i].classList.toggle("sel", rows[i].getAttribute("data-id") === selectedId);
+  }
+  function renderList(list) {
+    listEl.innerHTML = list.map(rowHtml).join("");
+    $("empty").hidden = list.length > 0;
+    // show «ещё» only for clamped descriptions
+    var ds = listEl.querySelectorAll(".ds");
+    for (var i = 0; i < ds.length; i++) {
+      if (ds[i].scrollHeight > ds[i].clientHeight + 2) ds[i].parentNode.querySelector(".more").hidden = false;
+    }
+  }
+  listEl.addEventListener("click", function (e) {
+    var row = e.target.closest(".row");
+    if (!row) return;
+    var id = row.getAttribute("data-id");
+    var b = e.target.closest("[data-act]");
+    if (b) {
+      var act = b.getAttribute("data-act");
+      if (act === "strike") toggleStruck(id);
+      else if (act === "copy") copyText(gpsText(BY_ID[id]));
+      else if (act === "more") {
+        var ds = row.querySelector(".ds"); var open = ds.classList.toggle("open");
+        b.textContent = open ? "свернуть" : "ещё";
+      }
+      return;
+    }
+    select(id);
+  });
+
+  /* ---------- struck handling ---------- */
+  function toggleStruck(id) {
+    if (struck[id]) delete struck[id]; else struck[id] = true;
+    saveState();
+    refreshAll();
+  }
+  $("btnRestore").addEventListener("click", function () {
+    struck = {}; saveState(); refreshAll();
+  });
+  $("btnHide").addEventListener("click", function () {
+    hideStruck = !hideStruck; saveState(); refreshAll();
+  });
+
+  function struckCount() { return Object.keys(struck).length; }
+  function refreshAll() {
+    var n = PLACES.length, s = struckCount();
+    $("counter").innerHTML = "Осталось <b>" + (n - s) + "</b> из " + n + " · стёрто <b>" + s + "</b>";
+    $("btnHide").textContent = hideStruck ? "Показать стёртые" : "Скрыть стёртые";
+    $("btnRestore").disabled = s === 0;
+    $("btnRestore").textContent = s ? "Вернуть все (" + s + ")" : "Вернуть все";
+    ["dlKml", "dlGpx", "dlCsv"].forEach(function (i) { $(i).disabled = n - s === 0; });
+    var list = visiblePlaces();
+    syncMapMarkers(list);
+    PLACES.forEach(refreshMarker);
+    renderList(list);
+    renderCard();
+  }
+  [fCat, fReg, fSort].forEach(function (el) { el.addEventListener("change", refreshAll); });
+  var qT; qEl.addEventListener("input", function () { clearTimeout(qT); qT = setTimeout(refreshAll, 150); });
+
+  /* ---------- exports (non-struck places only) ---------- */
+  function remaining() { return PLACES.filter(function (p) { return !struck[p.id]; }); }
+  function xml(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function download(name, mime, text) {
+    var blob = new Blob([text], { type: mime });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  function descFor(p) { return p.region + ". " + p.desc + " Среднее " + fmt1(p.avg) + "."; }
+  $("dlKml").addEventListener("click", function () {
+    var r = remaining();
+    var kml = '<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2">\n<Document>\n<name>Места Сенегала (' + r.length + ")</name>\n" +
+      r.map(function (p) {
+        return "<Placemark><name>" + xml(p.name) + "</name><description>" + xml(descFor(p)) + "</description><Point><coordinates>" + p.lon + "," + p.lat + ",0</coordinates></Point></Placemark>";
+      }).join("\n") + "\n</Document>\n</kml>\n";
+    download("senegal-places.kml", "application/vnd.google-earth.kml+xml", kml);
+  });
+  $("dlGpx").addEventListener("click", function () {
+    var r = remaining();
+    var gpx = '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="senegal-top100-map" xmlns="http://www.topografix.com/GPX/1/1">\n' +
+      r.map(function (p) {
+        return '<wpt lat="' + p.lat + '" lon="' + p.lon + '"><name>' + xml(p.name) + "</name><desc>" + xml(descFor(p)) + "</desc></wpt>";
+      }).join("\n") + "\n</gpx>\n";
+    download("senegal-places.gpx", "application/gpx+xml", gpx);
+  });
+  $("dlCsv").addEventListener("click", function () {
+    var r = remaining();
+    function q(v) { v = v == null ? "" : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+    var lines = ["name,latitude,longitude,region,category,tripadvisor,google,own,average"].concat(r.map(function (p) {
+      return [p.name, p.lat, p.lon, p.region, p.category, p.ta, p.google, p.own, p.avg].map(q).join(",");
+    }));
+    download("senegal-places.csv", "text/csv;charset=utf-8", "\ufeff" + lines.join("\n") + "\n");
+  });
+
+  /* ---------- credits list ---------- */
+  $("creditList").innerHTML = PLACES.filter(function (p) { return p.photo; }).map(function (p) {
+    return "<li>" + esc(p.name) + " — файл «" + esc(p.photoFile) + "», " + esc(p.photoAuthor || "автор — на странице файла") +
+      (p.photoLicense ? ", " + (p.photoLicenseUrl ? '<a href="' + esc(p.photoLicenseUrl) + '" target="_blank" rel="noopener">' + esc(p.photoLicense) + "</a>" : esc(p.photoLicense)) : "") +
+      ' · <a href="' + esc(p.photoPage) + '" target="_blank" rel="noopener">страница файла</a></li>';
+  }).join("");
+
+  refreshAll();
+  window.__senegal = { map: map, cluster: cluster, markers: markers, select: select, places: PLACES };
+})();

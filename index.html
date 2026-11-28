@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Топ-100 мест Сенегала — карта</title>
+<meta name="description" content="100 мест Сенегала на карте OpenStreetMap: фото, GPS, рейтинги, экспорт KML/GPX для Maps.me.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2713%27 fill=%27%231f6f4a%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%275%27 fill=%27%23fff%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <h1>Топ-100 мест Сенегала</h1>
+    <p class="lead">Города, объекты ЮНЕСКО, пляжи, парки, деревни, рынки и рестораны. Карта OpenStreetMap с масштабом до уровня улиц. Стирайте лишнее — оставшиеся места можно скачать файлом для Maps.me.</p>
+    <div class="note warn"><b>Перед поездкой в Казаманс и на восток.</b> По советам UK FCDO (обновление 15 октября 2026) нужна особая осторожность в отдалённых районах у границ с Мали и Мавританией. В Казаманси вне основных туристических зон сохраняется риск столкновений и, по данным Госдепартамента США (4 декабря 2025), отдельных случаев бандитизма и мин. Основные курорты вроде Кап-Скирринга и Зигиншора в этих предупреждениях не названы, но перед поездкой сверьтесь с актуальными советами.</div>
+  </header>
+
+  <section class="panel toolbar" aria-label="Фильтры и действия">
+    <div class="counter" id="counter" aria-live="polite"></div>
+    <div class="filters">
+      <input id="q" type="search" placeholder="Поиск по названию и описанию" aria-label="Поиск">
+      <select id="fCat" aria-label="Категория"></select>
+      <select id="fReg" aria-label="Регион"></select>
+      <select id="fSort" aria-label="Сортировка">
+        <option value="avg">По среднему рейтингу</option>
+        <option value="name">По названию</option>
+        <option value="region">По региону</option>
+        <option value="category">По категории</option>
+        <option value="order">Как в исходном списке</option>
+      </select>
+    </div>
+    <div class="actions">
+      <button id="btnHide" type="button" class="btn"></button>
+      <button id="btnRestore" type="button" class="btn">Вернуть все</button>
+      <span class="sep"></span>
+      <button id="dlKml" type="button" class="btn primary">Скачать KML для Maps.me</button>
+      <button id="dlGpx" type="button" class="btn">GPX</button>
+      <button id="dlCsv" type="button" class="btn">CSV</button>
+    </div>
+  </section>
+
+  <section class="legends" aria-label="Легенда">
+    <div class="legend"><span class="lg-title">Цвет — категория</span><span id="legColor" class="lg-items"></span></div>
+    <div class="legend"><span class="lg-title">Размер — среднее арифметическое</span><span id="legSize" class="lg-items"></span></div>
+  </section>
+
+  <section class="mapwrap">
+    <div id="map" role="application" aria-label="Карта Сенегала"></div>
+    <aside id="card" class="card empty" aria-live="polite"></aside>
+    <noscript><p class="note warn">Для карты нужен JavaScript.</p></noscript>
+  </section>
+  <p class="hint">Нажмите на маркер или строку — место поднимется наверх и откроется карточка. Скопления разъезжаются при нажатии на кружок с числом или при приближении.</p>
+
+  <section class="listwrap">
+    <h2>Список мест</h2>
+    <div class="row head" aria-hidden="true"><div>Место и GPS</div><div>Регион · категория и описание</div><div>Рейтинги</div></div>
+    <div id="list"></div>
+    <p id="empty" class="empty" hidden>Ничего не найдено. Измените фильтры.</p>
+  </section>
+
+  <section class="about">
+    <h2>Как считается среднее</h2>
+    <p>Оценки TripAdvisor и Google (из 5) переводятся в десятибалльную шкалу умножением на 2, затем берётся среднее арифметическое только по доступным значениям, включая собственную оценку от 1 до 10 (уникальность, доступность, впечатление по источникам). Если рейтинга TripAdvisor или Google нет, стоит прочерк. Знак «≈» у координат означает более грубую исходную точность (центроид большой территории или округлённые координаты источника).</p>
+    <h2>Источники</h2>
+    <p>Координаты взяты из Wikipedia, Wikidata и OpenStreetMap Nominatim и проверены на попадание в границы Сенегала и нужный регион. Рейтинги TripAdvisor и Google — только там, где удалось найти их на страницах или в фрагментах поиска 2024–2026 годов; остальные не домысливались. Описания опираются на ЮНЕСКО, сайт министерства туризма Сенегала, Lonely Planet и актуальные путеводители.</p>
+    <ul class="links">
+      <li><a href="https://whc.unesco.org/en/statesparties/sn/" target="_blank" rel="noopener">UNESCO: объекты в Сенегале</a></li>
+      <li><a href="https://tourisme.gouv.sn/" target="_blank" rel="noopener">Ministère du Tourisme du Sénégal</a></li>
+      <li><a href="https://www.gov.uk/foreign-travel-advice/senegal" target="_blank" rel="noopener">UK FCDO: советы путешественникам</a></li>
+      <li><a href="https://www.lonelyplanet.com/destinations/senegal" target="_blank" rel="noopener">Lonely Planet: Senegal</a></li>
+    </ul>
+    <details class="credits">
+      <summary>Источники фото и лицензии</summary>
+      <p>Фото — миниатюры с Wikipedia и Wikimedia Commons, у каждого места своё; изображения обрезаны до квадрата и уменьшены. Там, где надёжного фото именно этого места не нашлось, стоит значок категории. Автор, лицензия и страница файла:</p>
+      <ul id="creditList"></ul>
+    </details>
+    <p class="small">Карта: © участники <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, библиотека <a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a> и Leaflet.markercluster.</p>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script src="data/places.js"></script>
+<script src="data/photos.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
