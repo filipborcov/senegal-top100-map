@@ -32,10 +32,12 @@ h2{margin:24px 0 8px;font-size:19px}
 .lg-items{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
 .lg-item{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .lg-dot{display:inline-block;border-radius:50%;border:2px solid;background:#fff}
-.mapwrap{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) 340px;background:var(--panel)}
+.mapwrap{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);background:var(--panel)}
+.mapwrap.has-card{grid-template-columns:minmax(0,1fr) 340px}
 #map{height:min(72vh,680px);min-height:420px;width:100%;z-index:0;background:#dfe8ee}
-.card{position:relative;padding:0 0 12px;overflow:auto;max-height:min(72vh,680px);min-height:420px;border-left:1px solid var(--line);background:var(--panel)}
-.card.empty{display:flex;align-items:center;justify-content:center;color:var(--muted);padding:20px;text-align:center}
+.card{display:none;position:relative;padding:0 0 12px;overflow:auto;max-height:min(72vh,680px);min-height:420px;border-left:1px solid var(--line);background:var(--panel)}
+.mapwrap.has-card .card{display:block}
+.card.empty{display:none}
 .card .ph{width:100%;aspect-ratio:1/1;background:#e9edef center/cover no-repeat;display:flex;align-items:center;justify-content:center}
 .card .ph svg{width:96px;height:96px}
 .card .body{padding:12px 14px 0}
@@ -92,13 +94,22 @@ h2{margin:24px 0 8px;font-size:19px}
 a{color:var(--accent)}
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#111;color:#fff;padding:8px 14px;border-radius:8px;font-size:14px;z-index:5000}
 @media (max-width:900px){
-  .mapwrap{display:block}
+  .mapwrap,.mapwrap.has-card{display:block}
   #map{height:62vh;min-height:360px}
   .card{position:absolute;left:0;right:0;bottom:0;max-height:50%;min-height:0;border-left:0;border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(0,0,0,.25);z-index:1000}
+  .mapwrap.has-card .card{display:block}
   .card.empty{display:none}
   .card .ph{aspect-ratio:auto;height:96px}
   .card .ph svg{width:64px;height:64px}
 }
+#map:fullscreen,#map:-webkit-full-screen,#map.is-fs{
+  position:fixed;inset:0;z-index:10000;width:100%;height:100%;min-height:0;max-height:none;border-radius:0;background:#dfe8ee
+}
+html.map-fs,html.map-fs body{overflow:hidden;height:100%}
+.leaflet-control-fs a{
+  display:flex;align-items:center;justify-content:center;width:30px;height:30px
+}
+.leaflet-control-fs a svg{display:block}
 @media (max-width:760px){
   h1{font-size:23px}
   .row{grid-template-columns:minmax(0,1fr);gap:8px}

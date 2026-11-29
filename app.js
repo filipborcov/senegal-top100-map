@@ -125,6 +125,85 @@
     }
   });
   map.addLayer(cluster);
+  var mapEl = $("map");
+  var ICON_FS_ON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M7 14H5v5h5v-2H7v-3zm12 0h-2v3h-3v2h5v-5zM7 7h3V5H5v5h2V7zm9-2v2h3v3h2V5h-5z"/></svg>';
+  var ICON_FS_OFF = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"/></svg>';
+  function nativeFsEl() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function isMapFs() { return nativeFsEl() === mapEl || mapEl.classList.contains("is-fs"); }
+  function enterCssFs() {
+    mapEl.classList.add("is-fs");
+    document.documentElement.classList.add("map-fs");
+    updateFsBtn();
+    layoutMap();
+  }
+  function exitCssFs() {
+    mapEl.classList.remove("is-fs");
+    document.documentElement.classList.remove("map-fs");
+    updateFsBtn();
+    layoutMap();
+  }
+  function enterMapFs() {
+    var req = mapEl.requestFullscreen || mapEl.webkitRequestFullscreen;
+    if (typeof req === "function") {
+      try {
+        var ret = req.call(mapEl);
+        if (ret && typeof ret.catch === "function") {
+          ret.catch(function () { enterCssFs(); });
+          return;
+        }
+        setTimeout(function () { if (!isMapFs()) enterCssFs(); }, 250);
+        return;
+      } catch (e) {}
+    }
+    enterCssFs();
+  }
+  function exitMapFs() {
+    var exitFs = document.exitFullscreen || document.webkitExitFullscreen;
+    if (nativeFsEl() && typeof exitFs === "function") {
+      try { exitFs.call(document); } catch (e) {}
+    }
+    exitCssFs();
+  }
+  function toggleMapFs() { if (isMapFs()) exitMapFs(); else enterMapFs(); }
+  var fsBtn = null;
+  function updateFsBtn() {
+    if (!fsBtn) return;
+    var on = isMapFs();
+    var label = on ? "Выйти из полноэкранного режима" : "Во весь экран";
+    fsBtn.title = label;
+    fsBtn.setAttribute("aria-label", label);
+    fsBtn.innerHTML = on ? ICON_FS_OFF : ICON_FS_ON;
+  }
+  var FsControl = L.Control.extend({
+    options: { position: "topleft" },
+    onAdd: function () {
+      var bar = L.DomUtil.create("div", "leaflet-bar leaflet-control leaflet-control-fs");
+      var a = L.DomUtil.create("a", "", bar);
+      a.href = "#";
+      a.setAttribute("role", "button");
+      fsBtn = a;
+      updateFsBtn();
+      L.DomEvent.disableClickPropagation(bar);
+      L.DomEvent.on(a, "click", L.DomEvent.stop);
+      L.DomEvent.on(a, "click", toggleMapFs);
+      return bar;
+    }
+  });
+  map.addControl(new FsControl());
+  ["fullscreenchange", "webkitfullscreenchange"].forEach(function (ev) {
+    document.addEventListener(ev, function () {
+      if (nativeFsEl() !== mapEl) exitCssFs();
+      else {
+        mapEl.classList.remove("is-fs");
+        document.documentElement.classList.remove("map-fs");
+        updateFsBtn();
+        layoutMap();
+      }
+    });
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && mapEl.classList.contains("is-fs") && !nativeFsEl()) exitCssFs();
+  });
   var markers = {};
 
   function makeIcon(p) {
@@ -206,7 +285,8 @@
     var p = BY_ID[selectedId];
     if (!p) {
       cardEl.className = "card empty";
-      cardEl.innerHTML = "Выберите место на карте или в списке — здесь появятся фото и подробности.";
+      cardEl.innerHTML = "";
+      layoutMap();
       return;
     }
     cardEl.className = "card";
@@ -231,6 +311,15 @@
       '<div class="btns"><button class="btn" type="button" data-act="strike">' + (struck[p.id] ? "Вернуть" : "Стереть") + "</button>" +
       '<a class="btn" href="' + osm + '" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">Открыть в OSM</a></div>' +
       '<div class="credit">' + credit + "</div></div>";
+    layoutMap();
+  }
+  function layoutMap() {
+    var wrap = document.querySelector(".mapwrap");
+    if (wrap) wrap.classList.toggle("has-card", !!selectedId);
+    requestAnimationFrame(function () {
+      map.invalidateSize();
+      setTimeout(function () { map.invalidateSize(); }, 200);
+    });
   }
   cardEl.addEventListener("click", function (e) {
     var b = e.target.closest("[data-act]");
