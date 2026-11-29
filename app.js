@@ -202,7 +202,9 @@
     });
   });
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && mapEl.classList.contains("is-fs") && !nativeFsEl()) exitCssFs();
+    if (e.key === "Escape" && isMapFs()) {
+      exitMapFs();
+    }
   });
   var markers = {};
 
