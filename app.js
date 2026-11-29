@@ -4,6 +4,7 @@
   var PHOTOS = window.PHOTOS || {};
   var LS_KEY = "senegal-top100-struck-v1";
   var LS_HIDE = "senegal-top100-hide-struck-v1";
+  var LS_SHOW_MAP = "senegal-top100-show-struck-map-v1";
 
   var CATS = [
     { name: "Города", color: "#2f6fed", icon: "M4 21V9h7v12 M11 21V4h9v17 M3 21h18 M14 8h3 M14 12h3 M14 16h3 M6 12h2 M6 16h2" },
@@ -51,12 +52,15 @@
   /* ---------- state ---------- */
   var struck = {};
   var hideStruck = false;
+  var showStruckOnMap = false;
   try { (JSON.parse(localStorage.getItem(LS_KEY) || "[]") || []).forEach(function (id) { if (BY_ID[id]) struck[id] = true; }); } catch (e) {}
   try { hideStruck = localStorage.getItem(LS_HIDE) === "1"; } catch (e) {}
+  try { showStruckOnMap = localStorage.getItem(LS_SHOW_MAP) === "1"; } catch (e) {}
   function saveState() {
     try {
       localStorage.setItem(LS_KEY, JSON.stringify(Object.keys(struck)));
       localStorage.setItem(LS_HIDE, hideStruck ? "1" : "0");
+      localStorage.setItem(LS_SHOW_MAP, showStruckOnMap ? "1" : "0");
     } catch (e) {}
   }
   var selectedId = null;
@@ -125,6 +129,8 @@
     }
   });
   map.addLayer(cluster);
+  var struckGroup = L.layerGroup();
+  map.addLayer(struckGroup);
   var mapEl = $("map");
   var ICON_FS_ON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M7 14H5v5h5v-2H7v-3zm12 0h-2v3h-3v2h5v-5zM7 7h3V5H5v5h2V7zm9-2v2h3v3h2V5h-5z"/></svg>';
   var ICON_FS_OFF = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"/></svg>';
@@ -218,7 +224,10 @@
     var cls = "mk" + (small ? " sm" : "") + (gone ? " gone" : "") + (sel ? " sel" : "");
     var style = "width:" + d + "px;height:" + d + "px;";
     var inner = "";
-    if (small) {
+    if (gone) {
+      style += "border-width:2px;border-color:#666;background:#fff;";
+      inner = '<span class="mkx" aria-hidden="true">×</span>';
+    } else if (small) {
       style += "background:" + c + ";border-width:1.5px;";
     } else {
       style += "border-width:" + (d > 40 ? 4 : 3) + "px;border-color:" + c + ";";
@@ -248,14 +257,22 @@
   function syncMapMarkers(list) {
     var keep = {};
     list.forEach(function (p) { keep[p.id] = true; });
-    var toRemove = [], toAdd = [];
+    var toRemove = [], toAdd = [], struckRemove = [], struckAdd = [];
     PLACES.forEach(function (p) {
-      var has = cluster.hasLayer(markers[p.id]);
-      if (keep[p.id] && !has) toAdd.push(markers[p.id]);
-      if (!keep[p.id] && has) toRemove.push(markers[p.id]);
+      var m = markers[p.id];
+      var inCluster = cluster.hasLayer(m);
+      var inStruck = struckGroup.hasLayer(m);
+      var wantLive = keep[p.id] && !struck[p.id];
+      var wantStruck = keep[p.id] && !!struck[p.id] && showStruckOnMap;
+      if (wantLive && !inCluster) toAdd.push(m);
+      if (!wantLive && inCluster) toRemove.push(m);
+      if (wantStruck && !inStruck) struckAdd.push(m);
+      if (!wantStruck && inStruck) struckRemove.push(m);
     });
     if (toRemove.length) cluster.removeLayers(toRemove);
     if (toAdd.length) cluster.addLayers(toAdd);
+    struckRemove.forEach(function (m) { struckGroup.removeLayer(m); });
+    struckAdd.forEach(function (m) { struckGroup.addLayer(m); });
   }
 
   /* ---------- selection / card ---------- */
@@ -408,20 +425,24 @@
     struck = {}; saveState(); refreshAll();
   });
   $("btnHide").addEventListener("click", function () {
-    hideStruck = !hideStruck; saveState(); refreshAll();
+    showStruckOnMap = !showStruckOnMap;
+    if (showStruckOnMap) hideStruck = false;
+    saveState();
+    refreshAll();
   });
 
   function struckCount() { return Object.keys(struck).length; }
   function refreshAll() {
     var n = PLACES.length, s = struckCount();
     $("counter").innerHTML = "Осталось <b>" + (n - s) + "</b> из " + n + " · стёрто <b>" + s + "</b>";
-    $("btnHide").textContent = hideStruck ? "Показать стёртые" : "Скрыть стёртые";
+    $("btnHide").textContent = showStruckOnMap ? "Скрыть стёртые на карте" : "Показать стёртые на карте";
+    $("btnHide").disabled = s === 0;
     $("btnRestore").disabled = s === 0;
     $("btnRestore").textContent = s ? "Вернуть все (" + s + ")" : "Вернуть все";
     ["dlKml", "dlGpx", "dlCsv"].forEach(function (i) { $(i).disabled = n - s === 0; });
     var list = visiblePlaces();
-    // Стёртые места остаются в списке (если не скрыты), но с карты и кластеров убираются всегда.
-    var onMap = list.filter(function (p) { return !struck[p.id]; });
+    // По умолчанию стёртые только в списке; на карту возвращаются кнопкой «Показать стёртые на карте».
+    var onMap = list.filter(function (p) { return !struck[p.id] || showStruckOnMap; });
     syncMapMarkers(onMap);
     onMap.forEach(refreshMarker);
     renderList(list);
