@@ -329,8 +329,10 @@
     $("btnRestore").textContent = s ? "Вернуть все (" + s + ")" : "Вернуть все";
     ["dlKml", "dlGpx", "dlCsv"].forEach(function (i) { $(i).disabled = n - s === 0; });
     var list = visiblePlaces();
-    syncMapMarkers(list);
-    PLACES.forEach(refreshMarker);
+    // Стёртые места остаются в списке (если не скрыты), но с карты и кластеров убираются всегда.
+    var onMap = list.filter(function (p) { return !struck[p.id]; });
+    syncMapMarkers(onMap);
+    onMap.forEach(refreshMarker);
     renderList(list);
     renderCard();
   }
