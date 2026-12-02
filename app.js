@@ -131,6 +131,10 @@
   map.addLayer(cluster);
   var struckGroup = L.layerGroup();
   map.addLayer(struckGroup);
+  map.createPane("herePane");
+  map.getPane("herePane").classList.add("here-pane");
+  map.getPane("herePane").style.zIndex = 650;
+  map.getPane("herePane").style.pointerEvents = "none";
   var mapEl = $("map");
   var ICON_FS_ON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M7 14H5v5h5v-2H7v-3zm12 0h-2v3h-3v2h5v-5zM7 7h3V5H5v5h2V7zm9-2v2h3v3h2V5h-5z"/></svg>';
   var ICON_FS_OFF = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"/></svg>';
@@ -277,10 +281,10 @@
 
   /* ---------- selection / card ---------- */
   var cardEl = $("card");
-  function toast(msg) {
+  function toast(msg, ms) {
     var t = document.createElement("div");
     t.className = "toast"; t.textContent = msg; document.body.appendChild(t);
-    setTimeout(function () { t.remove(); }, 2200);
+    setTimeout(function () { t.remove(); }, ms || 2200);
   }
   function copyText(text, btn) {
     function done() { toast("Скопировано: " + text); }
@@ -431,6 +435,113 @@
     refreshAll();
   });
 
+  /* ---------- «Вы здесь» ---------- */
+  var HERE_ICON = L.divIcon({
+    html: '<div class="here-mk"><span class="here-pulse" aria-hidden="true"></span><span class="here-dot"></span><span class="here-label">Вы здесь</span></div>',
+    className: "mkwrap here-icon",
+    iconSize: [56, 56],
+    iconAnchor: [28, 28]
+  });
+  var hereWatchId = null;
+  var hereMarker = null;
+  var hereCircle = null;
+  var hereCentered = false;
+  var hereOn = false;
+  function hereSupported() {
+    return !!(navigator.geolocation && typeof navigator.geolocation.watchPosition === "function");
+  }
+  function hereErrorMessage(err) {
+    if (!hereSupported()) return "Браузер не поддерживает геолокацию.";
+    if (!window.isSecureContext) return "Геолокация работает только по безопасному соединению (HTTPS).";
+    var code = err && err.code;
+    if (code === 1) return "Нет доступа к геолокации. Разрешите определение местоположения в настройках браузера.";
+    if (code === 2) return "Не удалось определить местоположение.";
+    if (code === 3) return "Истекло время ожидания геолокации. Попробуйте ещё раз.";
+    return "Не удалось определить местоположение.";
+  }
+  function updateHereBtn() {
+    var btn = $("btnHere");
+    if (!btn) return;
+    btn.textContent = hereOn ? "Скрыть «Вы здесь»" : "📍 Где я";
+    btn.setAttribute("aria-pressed", hereOn ? "true" : "false");
+  }
+  function stopHere() {
+    if (hereWatchId != null && navigator.geolocation && typeof navigator.geolocation.clearWatch === "function") {
+      navigator.geolocation.clearWatch(hereWatchId);
+    }
+    hereWatchId = null;
+    if (hereMarker) { map.removeLayer(hereMarker); hereMarker = null; }
+    if (hereCircle) { map.removeLayer(hereCircle); hereCircle = null; }
+    hereCentered = false;
+    hereOn = false;
+    updateHereBtn();
+  }
+  function onHerePos(pos) {
+    if (!hereOn || !pos || !pos.coords) return;
+    var c = pos.coords;
+    if (typeof c.latitude !== "number" || typeof c.longitude !== "number") return;
+    var latlng = L.latLng(c.latitude, c.longitude);
+    var acc = typeof c.accuracy === "number" && isFinite(c.accuracy) && c.accuracy > 0 ? c.accuracy : 0;
+    if (!hereMarker) {
+      hereMarker = L.marker(latlng, {
+        icon: HERE_ICON,
+        pane: "herePane",
+        zIndexOffset: 200000,
+        keyboard: false,
+        interactive: false,
+        title: "Вы здесь",
+        alt: "Вы здесь"
+      }).addTo(map);
+    } else {
+      hereMarker.setLatLng(latlng);
+    }
+    if (acc > 0) {
+      if (!hereCircle) {
+        hereCircle = L.circle(latlng, {
+          radius: acc,
+          color: "#1a73e8",
+          weight: 1,
+          fillColor: "#1a73e8",
+          fillOpacity: 0.12,
+          interactive: false,
+          pane: "overlayPane"
+        }).addTo(map);
+      } else {
+        hereCircle.setLatLng(latlng);
+        hereCircle.setRadius(acc);
+      }
+    } else if (hereCircle) {
+      map.removeLayer(hereCircle);
+      hereCircle = null;
+    }
+    if (!hereCentered) {
+      hereCentered = true;
+      map.setView(latlng, Math.max(map.getZoom(), 14), { animate: true });
+    }
+  }
+  function startHere() {
+    if (!hereSupported() || !window.isSecureContext) {
+      toast(hereErrorMessage(), 4000);
+      stopHere();
+      return;
+    }
+    hereOn = true;
+    hereCentered = false;
+    updateHereBtn();
+    toast("Определяю местоположение…");
+    var watchId = navigator.geolocation.watchPosition(onHerePos, function (err) {
+      if (hereWatchId !== watchId) return;
+      stopHere();
+      toast(hereErrorMessage(err), 4000);
+    }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 });
+    hereWatchId = watchId;
+  }
+  $("btnHere").addEventListener("click", function () {
+    if (hereOn) stopHere();
+    else startHere();
+  });
+  updateHereBtn();
+
   function struckCount() { return Object.keys(struck).length; }
   function refreshAll() {
     var n = PLACES.length, s = struckCount();
@@ -495,5 +606,5 @@
   }).join("");
 
   refreshAll();
-  window.__senegal = { map: map, cluster: cluster, markers: markers, select: select, places: PLACES };
+  window.__senegal = { map: map, cluster: cluster, markers: markers, select: select, places: PLACES, startHere: startHere, stopHere: stopHere, hereState: function () { return { on: hereOn, watchId: hereWatchId, hasMarker: !!hereMarker, hasCircle: !!hereCircle, centered: hereCentered, latlng: hereMarker ? hereMarker.getLatLng() : null }; } };
 })();
