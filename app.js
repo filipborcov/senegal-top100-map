@@ -442,11 +442,17 @@
     iconSize: [56, 56],
     iconAnchor: [28, 28]
   });
+  var HERE_OPTS_HI = { enableHighAccuracy: true, maximumAge: 15000, timeout: 45000 };
+  var HERE_OPTS_LO = { enableHighAccuracy: false, maximumAge: 60000, timeout: 60000 };
+  var HERE_DENIED = "Нет доступа к геолокации. Разрешите доступ этому сайту в настройках браузера. На iPhone: Настройки → Конфиденциальность и безопасность → Службы геолокации — включите их и разрешите для Safari или Chrome. На Android: включите Местоположение и в разрешениях браузера разрешите геолокацию для этого сайта.";
   var hereWatchId = null;
   var hereMarker = null;
   var hereCircle = null;
   var hereCentered = false;
   var hereOn = false;
+  var hereHighAccuracy = true;
+  var hereRetryTimer = null;
+  var hereStatusHideTimer = null;
   function hereSupported() {
     return !!(navigator.geolocation && typeof navigator.geolocation.watchPosition === "function");
   }
@@ -454,27 +460,49 @@
     if (!hereSupported()) return "Браузер не поддерживает геолокацию.";
     if (!window.isSecureContext) return "Геолокация работает только по безопасному соединению (HTTPS).";
     var code = err && err.code;
-    if (code === 1) return "Нет доступа к геолокации. Разрешите определение местоположения в настройках браузера.";
-    if (code === 2) return "Не удалось определить местоположение.";
-    if (code === 3) return "Истекло время ожидания геолокации. Попробуйте ещё раз.";
+    if (code === 1) return HERE_DENIED;
+    if (code === 2) return "Не удалось определить местоположение. Проверьте, что геолокация включена, и по возможности выйдите на открытое место.";
+    if (code === 3) return "Точный GPS пока не ответил. Пробую менее точный режим, поиск не выключается.";
     return "Не удалось определить местоположение.";
+  }
+  function setHereStatus(msg, kind) {
+    var el = $("hereStatus");
+    if (hereStatusHideTimer) { clearTimeout(hereStatusHideTimer); hereStatusHideTimer = null; }
+    if (!el) return;
+    if (!msg) {
+      el.hidden = true;
+      el.className = "here-status";
+      el.textContent = "";
+      return;
+    }
+    el.hidden = false;
+    el.className = "here-status on " + (kind || "info");
+    el.textContent = msg;
   }
   function updateHereBtn() {
     var btn = $("btnHere");
     if (!btn) return;
-    btn.textContent = hereOn ? "Скрыть «Вы здесь»" : "📍 Где я";
+    if (!hereOn) btn.textContent = "📍 Где я";
+    else if (!hereMarker) btn.textContent = "📍 Ищу…";
+    else btn.textContent = "Скрыть «Вы здесь»";
     btn.setAttribute("aria-pressed", hereOn ? "true" : "false");
   }
-  function stopHere() {
+  function clearHereWatch() {
+    if (hereRetryTimer) { clearTimeout(hereRetryTimer); hereRetryTimer = null; }
     if (hereWatchId != null && navigator.geolocation && typeof navigator.geolocation.clearWatch === "function") {
       navigator.geolocation.clearWatch(hereWatchId);
     }
     hereWatchId = null;
+  }
+  function stopHere() {
+    clearHereWatch();
     if (hereMarker) { map.removeLayer(hereMarker); hereMarker = null; }
     if (hereCircle) { map.removeLayer(hereCircle); hereCircle = null; }
     hereCentered = false;
     hereOn = false;
+    hereHighAccuracy = true;
     updateHereBtn();
+    setHereStatus("", "");
   }
   function onHerePos(pos) {
     if (!hereOn || !pos || !pos.coords) return;
@@ -518,23 +546,71 @@
       hereCentered = true;
       map.setView(latlng, Math.max(map.getZoom(), 14), { animate: true });
     }
+    updateHereBtn();
+    setHereStatus("Местоположение найдено.", "info");
+    hereStatusHideTimer = setTimeout(function () { if (hereMarker) setHereStatus("", ""); }, 2500);
+  }
+  function startHereWatch(highAccuracy) {
+    if (!hereOn || !hereSupported()) return;
+    hereHighAccuracy = !!highAccuracy;
+    if (hereWatchId != null && navigator.geolocation && typeof navigator.geolocation.clearWatch === "function") {
+      navigator.geolocation.clearWatch(hereWatchId);
+      hereWatchId = null;
+    }
+    var opts = hereHighAccuracy ? HERE_OPTS_HI : HERE_OPTS_LO;
+    var watchId = navigator.geolocation.watchPosition(onHerePos, function (err) {
+      if (hereWatchId !== watchId) return;
+      onHereWatchError(err);
+    }, opts);
+    hereWatchId = watchId;
+  }
+  function onHereWatchError(err) {
+    if (!hereOn) return;
+    var code = err && err.code;
+    if (code === 1) {
+      stopHere();
+      setHereStatus(HERE_DENIED, "error");
+      return;
+    }
+    if (hereHighAccuracy && (code === 2 || code === 3 || !code)) {
+      setHereStatus(hereErrorMessage(err), "warn");
+      startHereWatch(false);
+      return;
+    }
+    if (hereMarker) {
+      setHereStatus("Временный сбой геолокации, оставляю последнюю точку и продолжаю поиск.", "warn");
+    } else {
+      setHereStatus("Пока не удалось определить местоположение. Поиск продолжается — выйдите на открытое место и проверьте, что геолокация включена.", "warn");
+    }
+    if (!hereRetryTimer) {
+      hereRetryTimer = setTimeout(function () {
+        hereRetryTimer = null;
+        if (hereOn) startHereWatch(false);
+      }, 4000);
+    }
   }
   function startHere() {
     if (!hereSupported() || !window.isSecureContext) {
-      toast(hereErrorMessage(), 4000);
+      var msg = hereErrorMessage();
+      setHereStatus(msg, "error");
+      toast(msg, 5000);
       stopHere();
+      if ($("hereStatus")) setHereStatus(msg, "error");
       return;
     }
     hereOn = true;
     hereCentered = false;
+    hereHighAccuracy = true;
     updateHereBtn();
-    toast("Определяю местоположение…");
-    var watchId = navigator.geolocation.watchPosition(onHerePos, function (err) {
-      if (hereWatchId !== watchId) return;
-      stopHere();
-      toast(hereErrorMessage(err), 4000);
-    }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 });
-    hereWatchId = watchId;
+    setHereStatus("Ищу местоположение… Если браузер спросит — разрешите доступ.", "info");
+    // Оба вызова синхронно из обработчика клика — иначе iOS может не показать запрос разрешения.
+    try {
+      navigator.geolocation.getCurrentPosition(onHerePos, function (err) {
+        if (!hereOn) return;
+        if (err && err.code === 1) onHereWatchError(err);
+      }, HERE_OPTS_HI);
+    } catch (e) {}
+    startHereWatch(true);
   }
   $("btnHere").addEventListener("click", function () {
     if (hereOn) stopHere();
@@ -606,5 +682,5 @@
   }).join("");
 
   refreshAll();
-  window.__senegal = { map: map, cluster: cluster, markers: markers, select: select, places: PLACES, startHere: startHere, stopHere: stopHere, hereState: function () { return { on: hereOn, watchId: hereWatchId, hasMarker: !!hereMarker, hasCircle: !!hereCircle, centered: hereCentered, latlng: hereMarker ? hereMarker.getLatLng() : null }; } };
+  window.__senegal = { map: map, cluster: cluster, markers: markers, select: select, places: PLACES, startHere: startHere, stopHere: stopHere, hereState: function () { return { on: hereOn, watchId: hereWatchId, hasMarker: !!hereMarker, hasCircle: !!hereCircle, centered: hereCentered, highAccuracy: hereHighAccuracy, btn: ($("btnHere") || {}).textContent || "", status: ($("hereStatus") && !$("hereStatus").hidden) ? $("hereStatus").textContent : "", latlng: hereMarker ? hereMarker.getLatLng() : null }; } };
 })();
