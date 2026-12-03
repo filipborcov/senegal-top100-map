@@ -74,6 +74,9 @@
     refreshAll();
   }
   var remoteErasedReady = false;
+  var erasedSyncTimer = null;
+  var erasedSyncAttempts = 0;
+  var erasedSyncing = false;
   function fetchErased() {
     return fetch("/api/erased", { headers: { Accept: "application/json" } }).then(function (r) {
       if (!r.ok) throw new Error("http " + r.status);
@@ -94,26 +97,61 @@
       }, function () { throw new Error("http " + r.status); });
     });
   }
+  function postErasedRetry(body, left) {
+    left = left == null ? 3 : left;
+    return postErased(body).catch(function (err) {
+      if (left <= 1) throw err;
+      return new Promise(function (resolve, reject) {
+        setTimeout(function () {
+          postErasedRetry(body, left - 1).then(resolve, reject);
+        }, 800);
+      });
+    });
+  }
   function markErasedMigrated() {
     try { localStorage.setItem(LS_MIGRATED, "1"); } catch (e) {}
   }
+  function scheduleErasedSync(delay) {
+    if (erasedSyncTimer) return;
+    erasedSyncTimer = setTimeout(function () {
+      erasedSyncTimer = null;
+      syncErasedFromServer();
+    }, delay || 3000);
+  }
   function syncErasedFromServer() {
+    if (erasedSyncing) return Promise.resolve();
+    erasedSyncing = true;
     return fetchErased().then(function (remote) {
-      remoteErasedReady = true;
       var local = struckIds();
       var missing = local.filter(function (id) { return remote.indexOf(id) < 0; });
+      // Не ставим флаг и remoteErasedReady до успешного merge, иначе локальные id могут не уйти на сервер.
       if (missing.length) {
-        return postErased({ action: "merge", ids: missing }).then(function (union) {
+        return postErasedRetry({ action: "merge", ids: missing }, 3).then(function (union) {
+          remoteErasedReady = true;
+          erasedSyncAttempts = 0;
           markErasedMigrated();
           applyErasedIds(union);
           return union;
         });
       }
+      remoteErasedReady = true;
+      erasedSyncAttempts = 0;
       markErasedMigrated();
       applyErasedIds(remote);
       return remote;
     }).catch(function () {
-      toast("Не удалось загрузить общий список стёртых. Показываю сохранённые на этом устройстве.", 4000);
+      remoteErasedReady = false;
+      erasedSyncAttempts += 1;
+      if (erasedSyncAttempts === 1) {
+        toast("Не удалось загрузить общий список стёртых. Показываю сохранённые на этом устройстве, повторю синхронизацию.", 4000);
+      }
+      if (erasedSyncAttempts < 8) scheduleErasedSync(Math.min(30000, 2000 * erasedSyncAttempts));
+    }).then(function (result) {
+      erasedSyncing = false;
+      return result;
+    }, function (err) {
+      erasedSyncing = false;
+      throw err;
     });
   }
   var selectedId = null;
@@ -478,22 +516,40 @@
     if (was) delete struck[id]; else struck[id] = true;
     saveState();
     refreshAll();
-    if (!remoteErasedReady) return;
-    postErased({ id: id, action: was ? "restore" : "erase" }).then(function (ids) {
+    var action = was ? "restore" : "erase";
+    if (!remoteErasedReady) {
+      // Стирание доедет через union-merge при следующей успешной синхронизации.
+      // Возврат merge не умеет: его нужно отправить отдельным POST, поэтому повторяем sync.
+      scheduleErasedSync(1500);
+      if (was) toast("Нет связи с общим списком, повторяю сохранение.", 3000);
+      return;
+    }
+    postErasedRetry({ id: id, action: action }, 3).then(function (ids) {
       applyErasedIds(ids);
     }).catch(function () {
-      if (was) struck[id] = true; else delete struck[id];
-      saveState();
-      refreshAll();
-      toast(was ? "Не удалось вернуть место в общий список." : "Не удалось стереть место в общем списке.", 4000);
+      if (was) {
+        struck[id] = true;
+        saveState();
+        refreshAll();
+        toast("Не удалось вернуть место в общий список.", 4000);
+      } else {
+        // Локальное стирание оставляем и позже докидываем в общий список через merge.
+        toast("Не удалось сразу записать в общий список. Повторю синхронизацию.", 4000);
+        scheduleErasedSync(1500);
+      }
     });
   }
   $("btnRestore").addEventListener("click", function () {
     var prev = struckIds();
     if (!prev.length) return;
     struck = {}; saveState(); refreshAll();
-    if (!remoteErasedReady) return;
-    postErased({ action: "restoreAll" }).then(function (ids) {
+    if (!remoteErasedReady) {
+      applyErasedIds(prev);
+      toast("Нет связи с общим списком, «Вернуть все» пока не сохранилось.", 4000);
+      scheduleErasedSync(1500);
+      return;
+    }
+    postErasedRetry({ action: "restoreAll" }, 3).then(function (ids) {
       applyErasedIds(ids);
     }).catch(function () {
       applyErasedIds(prev);
@@ -765,5 +821,9 @@
 
   refreshAll();
   syncErasedFromServer();
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && !remoteErasedReady) scheduleErasedSync(300);
+  });
+  window.addEventListener("online", function () { scheduleErasedSync(300); });
   window.__senegal = { map: map, cluster: cluster, markers: markers, select: select, places: PLACES, startHere: startHere, stopHere: stopHere, syncErasedFromServer: syncErasedFromServer, hereState: function () { return { on: hereOn, watchId: hereWatchId, hasMarker: !!hereMarker, hasCircle: !!hereCircle, centered: hereCentered, highAccuracy: hereHighAccuracy, btn: ($("btnHere") || {}).textContent || "", status: ($("hereStatus") && !$("hereStatus").hidden) ? $("hereStatus").textContent : "", latlng: hereMarker ? hereMarker.getLatLng() : null }; } };
 })();
