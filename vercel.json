@@ -1,0 +1,11 @@
+{
+  "ignoreCommand": "bash scripts/vercel-ignore.sh",
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "Permissions-Policy", "value": "geolocation=(self)" }
+      ]
+    }
+  ]
+}

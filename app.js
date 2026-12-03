@@ -5,6 +5,7 @@
   var LS_KEY = "senegal-top100-struck-v1";
   var LS_HIDE = "senegal-top100-hide-struck-v1";
   var LS_SHOW_MAP = "senegal-top100-show-struck-map-v1";
+  var LS_MIGRATED = "senegal-top100-erased-migrated-v1";
 
   var CATS = [
     { name: "Города", color: "#2f6fed", icon: "M4 21V9h7v12 M11 21V4h9v17 M3 21h18 M14 8h3 M14 12h3 M14 16h3 M6 12h2 M6 16h2" },
@@ -62,6 +63,96 @@
       localStorage.setItem(LS_HIDE, hideStruck ? "1" : "0");
       localStorage.setItem(LS_SHOW_MAP, showStruckOnMap ? "1" : "0");
     } catch (e) {}
+  }
+  function struckIds() { return Object.keys(struck); }
+  function applyErasedIds(ids, opts) {
+    opts = opts || {};
+    var next = {};
+    (ids || []).forEach(function (id) { if (BY_ID[id]) next[id] = true; });
+    struck = next;
+    if (!opts.skipSave) saveState();
+    refreshAll();
+  }
+  var remoteErasedReady = false;
+  var erasedSyncTimer = null;
+  var erasedSyncAttempts = 0;
+  var erasedSyncing = false;
+  function fetchErased() {
+    return fetch("/api/erased", { headers: { Accept: "application/json" } }).then(function (r) {
+      if (!r.ok) throw new Error("http " + r.status);
+      return r.json();
+    }).then(function (data) {
+      return Array.isArray(data.erased) ? data.erased : [];
+    });
+  }
+  function postErased(body) {
+    return fetch("/api/erased", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(body)
+    }).then(function (r) {
+      return r.json().then(function (data) {
+        if (!r.ok) throw new Error((data && data.error) || ("http " + r.status));
+        return Array.isArray(data.erased) ? data.erased : [];
+      }, function () { throw new Error("http " + r.status); });
+    });
+  }
+  function postErasedRetry(body, left) {
+    left = left == null ? 3 : left;
+    return postErased(body).catch(function (err) {
+      if (left <= 1) throw err;
+      return new Promise(function (resolve, reject) {
+        setTimeout(function () {
+          postErasedRetry(body, left - 1).then(resolve, reject);
+        }, 800);
+      });
+    });
+  }
+  function markErasedMigrated() {
+    try { localStorage.setItem(LS_MIGRATED, "1"); } catch (e) {}
+  }
+  function scheduleErasedSync(delay) {
+    if (erasedSyncTimer) return;
+    erasedSyncTimer = setTimeout(function () {
+      erasedSyncTimer = null;
+      syncErasedFromServer();
+    }, delay || 3000);
+  }
+  function syncErasedFromServer() {
+    if (erasedSyncing) return Promise.resolve();
+    erasedSyncing = true;
+    return fetchErased().then(function (remote) {
+      var local = struckIds();
+      var missing = local.filter(function (id) { return remote.indexOf(id) < 0; });
+      // Не ставим флаг и remoteErasedReady до успешного merge, иначе локальные id могут не уйти на сервер.
+      if (missing.length) {
+        return postErasedRetry({ action: "merge", ids: missing }, 3).then(function (union) {
+          remoteErasedReady = true;
+          erasedSyncAttempts = 0;
+          markErasedMigrated();
+          applyErasedIds(union);
+          return union;
+        });
+      }
+      remoteErasedReady = true;
+      erasedSyncAttempts = 0;
+      markErasedMigrated();
+      applyErasedIds(remote);
+      return remote;
+    }).catch(function () {
+      remoteErasedReady = false;
+      erasedSyncAttempts += 1;
+      if (erasedSyncAttempts === 1) {
+        toast("Не удалось загрузить общий список стёртых. Показываю сохранённые на этом устройстве, повторю синхронизацию.", 4000);
+      }
+      if (erasedSyncAttempts < 8) scheduleErasedSync(Math.min(30000, 2000 * erasedSyncAttempts));
+    }).then(function (result) {
+      erasedSyncing = false;
+      return result;
+    }, function (err) {
+      erasedSyncing = false;
+      throw err;
+    });
   }
   var selectedId = null;
 
@@ -421,12 +512,49 @@
 
   /* ---------- struck handling ---------- */
   function toggleStruck(id) {
-    if (struck[id]) delete struck[id]; else struck[id] = true;
+    var was = !!struck[id];
+    if (was) delete struck[id]; else struck[id] = true;
     saveState();
     refreshAll();
+    var action = was ? "restore" : "erase";
+    if (!remoteErasedReady) {
+      // Стирание доедет через union-merge при следующей успешной синхронизации.
+      // Возврат merge не умеет: его нужно отправить отдельным POST, поэтому повторяем sync.
+      scheduleErasedSync(1500);
+      if (was) toast("Нет связи с общим списком, повторяю сохранение.", 3000);
+      return;
+    }
+    postErasedRetry({ id: id, action: action }, 3).then(function (ids) {
+      applyErasedIds(ids);
+    }).catch(function () {
+      if (was) {
+        struck[id] = true;
+        saveState();
+        refreshAll();
+        toast("Не удалось вернуть место в общий список.", 4000);
+      } else {
+        // Локальное стирание оставляем и позже докидываем в общий список через merge.
+        toast("Не удалось сразу записать в общий список. Повторю синхронизацию.", 4000);
+        scheduleErasedSync(1500);
+      }
+    });
   }
   $("btnRestore").addEventListener("click", function () {
+    var prev = struckIds();
+    if (!prev.length) return;
     struck = {}; saveState(); refreshAll();
+    if (!remoteErasedReady) {
+      applyErasedIds(prev);
+      toast("Нет связи с общим списком, «Вернуть все» пока не сохранилось.", 4000);
+      scheduleErasedSync(1500);
+      return;
+    }
+    postErasedRetry({ action: "restoreAll" }, 3).then(function (ids) {
+      applyErasedIds(ids);
+    }).catch(function () {
+      applyErasedIds(prev);
+      toast("Не удалось вернуть все места в общий список.", 4000);
+    });
   });
   $("btnHide").addEventListener("click", function () {
     showStruckOnMap = !showStruckOnMap;
@@ -622,6 +750,16 @@
   function refreshAll() {
     var n = PLACES.length, s = struckCount();
     $("counter").innerHTML = "Осталось <b>" + (n - s) + "</b> из " + n + " · стёрто <b>" + s + "</b>";
+    var namesEl = $("erasedNames");
+    if (namesEl) {
+      if (!s) { namesEl.hidden = true; namesEl.innerHTML = ""; }
+      else {
+        namesEl.hidden = false;
+        namesEl.innerHTML = "Стёртые места (" + s + "): " + struckIds().map(function (id) {
+          return esc(BY_ID[id] ? BY_ID[id].name : id);
+        }).join(", ");
+      }
+    }
     $("btnHide").textContent = showStruckOnMap ? "Скрыть стёртые на карте" : "Показать стёртые на карте";
     $("btnHide").disabled = s === 0;
     $("btnRestore").disabled = s === 0;
@@ -682,5 +820,10 @@
   }).join("");
 
   refreshAll();
-  window.__senegal = { map: map, cluster: cluster, markers: markers, select: select, places: PLACES, startHere: startHere, stopHere: stopHere, hereState: function () { return { on: hereOn, watchId: hereWatchId, hasMarker: !!hereMarker, hasCircle: !!hereCircle, centered: hereCentered, highAccuracy: hereHighAccuracy, btn: ($("btnHere") || {}).textContent || "", status: ($("hereStatus") && !$("hereStatus").hidden) ? $("hereStatus").textContent : "", latlng: hereMarker ? hereMarker.getLatLng() : null }; } };
+  syncErasedFromServer();
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && !remoteErasedReady) scheduleErasedSync(300);
+  });
+  window.addEventListener("online", function () { scheduleErasedSync(300); });
+  window.__senegal = { map: map, cluster: cluster, markers: markers, select: select, places: PLACES, startHere: startHere, stopHere: stopHere, syncErasedFromServer: syncErasedFromServer, hereState: function () { return { on: hereOn, watchId: hereWatchId, hasMarker: !!hereMarker, hasCircle: !!hereCircle, centered: hereCentered, highAccuracy: hereHighAccuracy, btn: ($("btnHere") || {}).textContent || "", status: ($("hereStatus") && !$("hereStatus").hidden) ? $("hereStatus").textContent : "", latlng: hereMarker ? hereMarker.getLatLng() : null }; } };
 })();

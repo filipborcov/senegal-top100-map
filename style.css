@@ -17,6 +17,7 @@ h2{margin:24px 0 8px;font-size:19px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0}
 .toolbar{display:flex;flex-direction:column;gap:10px}
 .counter{font-size:15px}
+.erased-names{font-size:13px;color:var(--muted);line-height:1.4;overflow-wrap:anywhere}
 .filters,.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .filters input,.filters select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-width:0;max-width:100%}
 .filters input{flex:1 1 220px}
