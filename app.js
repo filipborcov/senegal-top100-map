@@ -6,6 +6,7 @@
   var LS_HIDE = "senegal-top100-hide-struck-v1";
   var LS_SHOW_MAP = "senegal-top100-show-struck-map-v1";
   var LS_MIGRATED = "senegal-top100-erased-migrated-v1";
+  var LS_AVG = "senegal-top100-avg-range-v1";
 
   var CATS = [
     { name: "Города", color: "#2f6fed", icon: "M4 21V9h7v12 M11 21V4h9v17 M3 21h18 M14 8h3 M14 12h3 M14 16h3 M6 12h2 M6 16h2" },
@@ -33,6 +34,11 @@
     });
   }
   function fmt1(n) { return (Math.round(n * 10) / 10).toFixed(1).replace(".", ","); }
+  function fmtScore(n) {
+    var x = Math.round(n * 10) / 10;
+    if (Math.abs(x - Math.round(x)) < 1e-9) return String(Math.round(x));
+    return x.toFixed(1).replace(".", ",");
+  }
   function avgOf(p) {
     var v = [p.own];
     if (p.ta != null) v.push(p.ta * 2);
@@ -54,14 +60,25 @@
   var struck = {};
   var hideStruck = false;
   var showStruckOnMap = false;
+  var SCORE_TENTHS_MIN = 50, SCORE_TENTHS_MAX = 100;
+  var scoreMinT = SCORE_TENTHS_MIN, scoreMaxT = SCORE_TENTHS_MAX;
   try { (JSON.parse(localStorage.getItem(LS_KEY) || "[]") || []).forEach(function (id) { if (BY_ID[id]) struck[id] = true; }); } catch (e) {}
   try { hideStruck = localStorage.getItem(LS_HIDE) === "1"; } catch (e) {}
   try { showStruckOnMap = localStorage.getItem(LS_SHOW_MAP) === "1"; } catch (e) {}
+  try {
+    var savedAvg = JSON.parse(localStorage.getItem(LS_AVG) || "null");
+    if (savedAvg && typeof savedAvg.min === "number" && typeof savedAvg.max === "number") {
+      var a = Math.round(savedAvg.min), b = Math.round(savedAvg.max);
+      if (a > b) { var tmp = a; a = b; b = tmp; }
+      if (a >= SCORE_TENTHS_MIN && b <= SCORE_TENTHS_MAX) { scoreMinT = a; scoreMaxT = b; }
+    }
+  } catch (e) {}
   function saveState() {
     try {
       localStorage.setItem(LS_KEY, JSON.stringify(Object.keys(struck)));
       localStorage.setItem(LS_HIDE, hideStruck ? "1" : "0");
       localStorage.setItem(LS_SHOW_MAP, showStruckOnMap ? "1" : "0");
+      localStorage.setItem(LS_AVG, JSON.stringify({ min: scoreMinT, max: scoreMaxT }));
     } catch (e) {}
   }
   function struckIds() { return Object.keys(struck); }
@@ -158,6 +175,8 @@
 
   /* ---------- filters ---------- */
   var fCat = $("fCat"), fReg = $("fReg"), fSort = $("fSort"), qEl = $("q");
+  var avgMinEl = $("avgMin"), avgMaxEl = $("avgMax"), scoreFill = $("scoreFill");
+  var scoreLabel = $("scoreLabel"), shownCountEl = $("shownCount"), btnScoreReset = $("btnScoreReset");
   fCat.innerHTML = '<option value="">Все категории</option>' + CATS.map(function (c) {
     var n = PLACES.filter(function (p) { return p.category === c.name; }).length;
     return '<option value="' + esc(c.name) + '">' + esc(c.name) + " (" + n + ")</option>";
@@ -169,11 +188,64 @@
     return '<option value="' + esc(r) + '">' + esc(r) + " (" + n + ")</option>";
   }).join("");
 
+  function scoreIsDefault() { return scoreMinT === SCORE_TENTHS_MIN && scoreMaxT === SCORE_TENTHS_MAX; }
+  function updateScoreUi() {
+    if (avgMinEl) avgMinEl.value = String(scoreMinT);
+    if (avgMaxEl) avgMaxEl.value = String(scoreMaxT);
+    var span = SCORE_TENTHS_MAX - SCORE_TENTHS_MIN;
+    if (scoreFill) {
+      scoreFill.style.left = ((scoreMinT - SCORE_TENTHS_MIN) / span * 100) + "%";
+      scoreFill.style.right = ((SCORE_TENTHS_MAX - scoreMaxT) / span * 100) + "%";
+    }
+    if (scoreLabel) scoreLabel.textContent = "Баллы: " + fmtScore(scoreMinT / 10) + " – " + fmtScore(scoreMaxT / 10);
+    if (btnScoreReset) btnScoreReset.disabled = scoreIsDefault();
+  }
+  function setScoreRange(minT, maxT, opts) {
+    opts = opts || {};
+    minT = Math.round(minT); maxT = Math.round(maxT);
+    if (minT > maxT) { var t = minT; minT = maxT; maxT = t; }
+    if (minT < SCORE_TENTHS_MIN) minT = SCORE_TENTHS_MIN;
+    if (maxT > SCORE_TENTHS_MAX) maxT = SCORE_TENTHS_MAX;
+    scoreMinT = minT; scoreMaxT = maxT;
+    updateScoreUi();
+    if (!opts.skipSave) saveState();
+    if (!opts.skipRefresh) refreshAll();
+  }
+  function onScoreInput(e) {
+    var minT = +avgMinEl.value, maxT = +avgMaxEl.value;
+    if (e.target === avgMinEl && minT > maxT) { minT = maxT; avgMinEl.value = String(minT); }
+    if (e.target === avgMaxEl && maxT < minT) { maxT = minT; avgMaxEl.value = String(maxT); }
+    if (avgMinEl && avgMaxEl) {
+      avgMinEl.style.zIndex = e.target === avgMinEl ? "5" : "4";
+      avgMaxEl.style.zIndex = e.target === avgMaxEl ? "5" : "4";
+    }
+    scoreMinT = minT; scoreMaxT = maxT;
+    updateScoreUi();
+    saveState();
+    refreshAll();
+  }
+  if (avgMinEl && avgMaxEl) {
+    avgMinEl.value = String(scoreMinT);
+    avgMaxEl.value = String(scoreMaxT);
+    ["input", "change"].forEach(function (ev) {
+      avgMinEl.addEventListener(ev, onScoreInput);
+      avgMaxEl.addEventListener(ev, onScoreInput);
+    });
+  }
+  if (btnScoreReset) {
+    btnScoreReset.addEventListener("click", function () {
+      setScoreRange(SCORE_TENTHS_MIN, SCORE_TENTHS_MAX);
+    });
+  }
+  updateScoreUi();
+
   function passes(p) {
     if (fCat.value && p.category !== fCat.value) return false;
     if (fReg.value && p.region !== fReg.value) return false;
     var q = qEl.value.trim().toLowerCase();
     if (q && (p.name + " " + p.desc + " " + p.region).toLowerCase().indexOf(q) < 0) return false;
+    var a = Math.round(p.avg * 10);
+    if (a < scoreMinT || a > scoreMaxT) return false;
     return true;
   }
   function visiblePlaces() {
@@ -870,6 +942,8 @@
     $("btnRestore").textContent = s ? "Вернуть все (" + s + ")" : "Вернуть все";
     ["dlKml", "dlGpx", "dlCsv"].forEach(function (i) { $(i).disabled = n - s === 0; });
     var list = visiblePlaces();
+    if (shownCountEl) shownCountEl.textContent = "Показано " + list.length + " из " + n;
+    if (selectedId && !list.some(function (p) { return p.id === selectedId; })) selectedId = null;
     // По умолчанию стёртые только в списке; на карту возвращаются кнопкой «Показать стёртые на карте».
     var onMap = list.filter(function (p) { return !struck[p.id] || showStruckOnMap; });
     syncMapMarkers(onMap);
@@ -929,5 +1003,5 @@
     if (!document.hidden && !remoteErasedReady) scheduleErasedSync(300);
   });
   window.addEventListener("online", function () { scheduleErasedSync(300); });
-  window.__senegal = { map: map, cluster: cluster, markers: markers, select: select, places: PLACES, startHere: startHere, stopHere: stopHere, syncErasedFromServer: syncErasedFromServer, hereState: function () { return { on: hereOn, watchId: hereWatchId, hasMarker: !!hereMarker, hasCircle: !!hereCircle, centered: hereCentered, highAccuracy: hereHighAccuracy, btn: ($("btnHere") || {}).textContent || "", status: ($("hereStatus") && !$("hereStatus").hidden) ? $("hereStatus").textContent : "", latlng: hereMarker ? hereMarker.getLatLng() : null }; } };
+  window.__senegal = { map: map, cluster: cluster, markers: markers, select: select, places: PLACES, startHere: startHere, stopHere: stopHere, syncErasedFromServer: syncErasedFromServer, visiblePlaces: visiblePlaces, setScoreRange: setScoreRange, scoreRange: function () { return { min: scoreMinT / 10, max: scoreMaxT / 10, minTenths: scoreMinT, maxTenths: scoreMaxT }; }, hereState: function () { return { on: hereOn, watchId: hereWatchId, hasMarker: !!hereMarker, hasCircle: !!hereCircle, centered: hereCentered, highAccuracy: hereHighAccuracy, btn: ($("btnHere") || {}).textContent || "", status: ($("hereStatus") && !$("hereStatus").hidden) ? $("hereStatus").textContent : "", latlng: hereMarker ? hereMarker.getLatLng() : null }; } };
 })();
