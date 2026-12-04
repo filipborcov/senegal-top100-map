@@ -231,34 +231,129 @@
   var ICON_FS_OFF = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"/></svg>';
   function nativeFsEl() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
   function isMapFs() { return nativeFsEl() === mapEl || mapEl.classList.contains("is-fs"); }
-  function enterCssFs() {
-    mapEl.classList.add("is-fs");
-    document.documentElement.classList.add("map-fs");
-    updateFsBtn();
+  function isIosLike() {
+    var ua = navigator.userAgent || "";
+    if (/iP(hone|od|ad)/.test(ua)) return true;
+    return navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+  }
+  function canNativeFs() {
+    if (isIosLike()) return false;
+    if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) return false;
+    return typeof (mapEl.requestFullscreen || mapEl.webkitRequestFullscreen) === "function";
+  }
+  var fsScrollX = 0, fsScrollY = 0, fsSizeBound = false, fsEnterTimer = 0;
+  function fsViewport() {
+    var vv = window.visualViewport;
+    return {
+      w: Math.round((vv && vv.width) || window.innerWidth || document.documentElement.clientWidth || 0),
+      h: Math.round((vv && vv.height) || window.innerHeight || document.documentElement.clientHeight || 0),
+      top: Math.round((vv && vv.offsetTop) || 0),
+      left: Math.round((vv && vv.offsetLeft) || 0)
+    };
+  }
+  function applyCssFsBox() {
+    if (!mapEl.classList.contains("is-fs")) return;
+    var v = fsViewport();
+    mapEl.style.position = "fixed";
+    mapEl.style.top = v.top + "px";
+    mapEl.style.left = v.left + "px";
+    mapEl.style.right = "auto";
+    mapEl.style.bottom = "auto";
+    mapEl.style.width = v.w + "px";
+    mapEl.style.height = v.h + "px";
+    mapEl.style.maxHeight = "none";
+    mapEl.style.minHeight = "0";
+    mapEl.style.zIndex = "10000";
     layoutMap();
+  }
+  function clearCssFsBox() {
+    mapEl.style.position = "";
+    mapEl.style.top = "";
+    mapEl.style.left = "";
+    mapEl.style.right = "";
+    mapEl.style.bottom = "";
+    mapEl.style.width = "";
+    mapEl.style.height = "";
+    mapEl.style.maxHeight = "";
+    mapEl.style.minHeight = "";
+    mapEl.style.zIndex = "";
+  }
+  function onFsViewport() {
+    if (mapEl.classList.contains("is-fs")) applyCssFsBox();
+    else layoutMap();
+  }
+  function bindFsViewport(on) {
+    if (on) {
+      if (fsSizeBound) return;
+      fsSizeBound = true;
+      window.addEventListener("resize", onFsViewport);
+      window.addEventListener("orientationchange", onFsViewport);
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", onFsViewport);
+        window.visualViewport.addEventListener("scroll", onFsViewport);
+      }
+      return;
+    }
+    if (!fsSizeBound) return;
+    fsSizeBound = false;
+    window.removeEventListener("resize", onFsViewport);
+    window.removeEventListener("orientationchange", onFsViewport);
+    if (window.visualViewport) {
+      window.visualViewport.removeEventListener("resize", onFsViewport);
+      window.visualViewport.removeEventListener("scroll", onFsViewport);
+    }
+  }
+  function enterCssFs() {
+    if (!mapEl.classList.contains("is-fs")) {
+      mapEl.classList.add("is-fs");
+      document.documentElement.classList.add("map-fs");
+    }
+    applyCssFsBox();
+    updateFsBtn();
+    bindFsViewport(true);
+    requestAnimationFrame(function () {
+      applyCssFsBox();
+      setTimeout(applyCssFsBox, 50);
+      setTimeout(applyCssFsBox, 250);
+    });
   }
   function exitCssFs() {
     mapEl.classList.remove("is-fs");
     document.documentElement.classList.remove("map-fs");
+    clearCssFsBox();
     updateFsBtn();
+    bindFsViewport(false);
     layoutMap();
+    window.scrollTo(fsScrollX, fsScrollY);
+    requestAnimationFrame(function () {
+      layoutMap();
+      window.scrollTo(fsScrollX, fsScrollY);
+    });
   }
   function enterMapFs() {
-    var req = mapEl.requestFullscreen || mapEl.webkitRequestFullscreen;
-    if (typeof req === "function") {
-      try {
-        var ret = req.call(mapEl);
-        if (ret && typeof ret.catch === "function") {
-          ret.catch(function () { enterCssFs(); });
-          return;
-        }
-        setTimeout(function () { if (!isMapFs()) enterCssFs(); }, 250);
-        return;
-      } catch (e) {}
+    if (isMapFs()) return;
+    fsScrollX = window.scrollX || window.pageXOffset || 0;
+    fsScrollY = window.scrollY || window.pageYOffset || 0;
+    if (!canNativeFs()) {
+      enterCssFs();
+      return;
     }
+    var req = mapEl.requestFullscreen || mapEl.webkitRequestFullscreen;
+    try {
+      var ret = req.call(mapEl);
+      clearTimeout(fsEnterTimer);
+      if (ret && typeof ret.catch === "function") {
+        ret.catch(function () { enterCssFs(); });
+        fsEnterTimer = setTimeout(function () { if (!isMapFs()) enterCssFs(); }, 400);
+        return;
+      }
+      fsEnterTimer = setTimeout(function () { if (!isMapFs()) enterCssFs(); }, 250);
+      return;
+    } catch (e) {}
     enterCssFs();
   }
   function exitMapFs() {
+    clearTimeout(fsEnterTimer);
     var exitFs = document.exitFullscreen || document.webkitExitFullscreen;
     if (nativeFsEl() && typeof exitFs === "function") {
       try { exitFs.call(document); } catch (e) {}
@@ -285,7 +380,9 @@
       fsBtn = a;
       updateFsBtn();
       L.DomEvent.disableClickPropagation(bar);
-      L.DomEvent.on(a, "click", L.DomEvent.stop);
+      L.DomEvent.disableScrollPropagation(bar);
+      L.DomEvent.on(a, "click", L.DomEvent.preventDefault);
+      L.DomEvent.on(a, "click", L.DomEvent.stopPropagation);
       L.DomEvent.on(a, "click", toggleMapFs);
       return bar;
     }
@@ -293,12 +390,19 @@
   map.addControl(new FsControl());
   ["fullscreenchange", "webkitfullscreenchange"].forEach(function (ev) {
     document.addEventListener(ev, function () {
+      clearTimeout(fsEnterTimer);
       if (nativeFsEl() !== mapEl) exitCssFs();
       else {
         mapEl.classList.remove("is-fs");
         document.documentElement.classList.remove("map-fs");
+        clearCssFsBox();
         updateFsBtn();
+        bindFsViewport(true);
         layoutMap();
+        requestAnimationFrame(function () {
+          layoutMap();
+          setTimeout(function () { map.invalidateSize(); }, 200);
+        });
       }
     });
   });
