@@ -568,6 +568,7 @@
       navigator.clipboard.writeText(text).then(done, fallback);
     } else fallback();
   }
+  function hoursText(p) { return p.hours ? p.hours : "нет данных"; }
   function ratingLine(p) {
     return "TripAdvisor " + (p.ta != null ? fmt1(p.ta) : "—") + " · Google " + (p.google != null ? fmt1(p.google) : "—") + " · свой " + p.own;
   }
@@ -592,6 +593,8 @@
       '<button class="close" type="button" aria-label="Закрыть" data-act="close">×</button>' + ph +
       '<div class="body"><h3>' + esc(p.name) + (struck[p.id] ? " (стёрто)" : "") + "</h3>" +
       '<div class="meta"><span style="color:' + p.cat.color + '">●</span> ' + esc(p.region) + " · " + esc(p.category) + "</div>" +
+      '<div class="facts"><div class="fact" data-fact="score"><span class="k">Балл</span> <b>' + fmt1(p.avg) + '</b> / 10</div>' +
+      '<div class="fact' + (p.hours ? "" : " nodata") + '" data-fact="hours"><span class="k">Время работы</span> <span class="v">' + esc(hoursText(p)) + "</span></div></div>" +
       '<p class="desc">' + esc(p.desc) + "</p>" +
       '<div class="avg">' + fmt1(p.avg) + ' <span class="rts">среднее</span></div>' +
       '<div class="rts">' + esc(ratingLine(p)) + "</div>" +
@@ -650,7 +653,7 @@
     return '<div class="row' + (struck[p.id] ? " gone" : "") + (selectedId === p.id ? " sel" : "") + '" data-id="' + p.id + '" style="--cat:' + p.cat.color + '">' +
       '<div class="c1">' + thumbHtml(p) + '<div class="tx"><div class="nm">' + esc(p.name) + '</div><div class="gpsl mono">' + (p.coarse ? "≈ " : "") + gpsText(p) +
       ' <button type="button" data-act="copy">копировать</button></div></div></div>' +
-      '<div class="c2"><div class="rc">' + esc(p.region) + " · " + esc(p.category) + '</div><div class="ds">' + esc(p.desc) + '</div><button class="more" type="button" data-act="more" hidden>ещё</button></div>' +
+      '<div class="c2"><div class="rc">' + esc(p.region) + " · " + esc(p.category) + '</div><div class="ds">' + esc(p.desc) + '</div><div class="hrl' + (p.hours ? "" : " nodata") + '"><span class="k">Время работы:</span> ' + esc(hoursText(p)) + '</div><button class="more" type="button" data-act="more" hidden>ещё</button></div>' +
       '<div class="c3"><div class="avgv">' + fmt1(p.avg) + '</div>' +
       '<button class="btn" type="button" data-act="strike">' + (struck[p.id] ? "Вернуть" : "Стереть") + "</button>" +
       '<div class="rt">TripAdvisor ' + (p.ta != null ? fmt1(p.ta) : "—") + " · Google " + (p.google != null ? fmt1(p.google) : "—") + " · свой " + p.own + "</div></div></div>";
@@ -984,8 +987,8 @@
   $("dlCsv").addEventListener("click", function () {
     var r = remaining();
     function q(v) { v = v == null ? "" : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
-    var lines = ["name,latitude,longitude,region,category,tripadvisor,google,own,average"].concat(r.map(function (p) {
-      return [p.name, p.lat, p.lon, p.region, p.category, p.ta, p.google, p.own, p.avg].map(q).join(",");
+    var lines = ["name,latitude,longitude,region,category,tripadvisor,google,own,average,hours"].concat(r.map(function (p) {
+      return [p.name, p.lat, p.lon, p.region, p.category, p.ta, p.google, p.own, p.avg, p.hours].map(q).join(",");
     }));
     download("senegal-places.csv", "text/csv;charset=utf-8", "\ufeff" + lines.join("\n") + "\n");
   });

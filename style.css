@@ -74,6 +74,12 @@ h2{margin:24px 0 8px;font-size:19px}
 .card h3{margin:0 0 2px;font-size:18px;line-height:1.2;overflow-wrap:anywhere}
 .card .meta{color:var(--muted);font-size:13px;margin-bottom:8px}
 .card .desc{margin:0 0 10px;font-size:14px}
+.card .facts{margin:0 0 10px;padding:8px 10px;background:var(--bg);border-radius:8px;font-size:14px}
+.card .fact+.fact{margin-top:4px}
+.card .fact .k,.hrl .k{color:var(--muted);font-size:13px}
+.card .fact b{font-size:16px}
+.card .fact.nodata .v,.hrl.nodata{color:var(--muted);font-style:italic}
+.hrl{font-size:13px;margin-top:3px;overflow-wrap:anywhere}
 .card .avg{font-size:30px;font-weight:700;line-height:1}
 .card .rts{color:var(--muted);font-size:13px}
 .card .gps{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
@@ -143,8 +149,9 @@ a{color:var(--accent)}
   .card{position:absolute;left:0;right:0;bottom:0;max-height:50%;min-height:0;border-left:0;border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(0,0,0,.25);z-index:1000}
   .mapwrap.has-card .card{display:block}
   .card.empty{display:none}
-  .card .ph{aspect-ratio:auto;height:96px}
-  .card .ph svg{width:64px;height:64px}
+  .card .ph{aspect-ratio:auto;height:72px}
+  .card .ph svg{width:48px;height:48px}
+  .card .facts{padding:6px 10px;margin-bottom:8px;font-size:13px}
 }
 /* Native fullscreen and CSS fallback are split so a prefixed
    pseudo-class cannot invalidate the whole rule list. */
