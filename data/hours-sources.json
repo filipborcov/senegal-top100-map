@@ -1,0 +1,845 @@
+{
+ "_comment": "Источники времени работы (в интерфейсе не показываются). kind: hours — расписание найдено; open — открытая территория, свободный доступ; na — город/посёлок, общего режима нет; null — надёжных данных нет. Собрано 4 дек 2026. Часы могут меняться — перед визитом уточняйте.",
+ "places": {
+  "p001": {
+   "name": "Île de Gorée (остров Горе)",
+   "kind": "open",
+   "hours": "Остров — свободный доступ; музеи на острове — по своим часам",
+   "sources": [
+    "https://que-faire-senegal.com/maison-des-esclaves-goree/"
+   ],
+   "note": "Жилой остров без ворот; паром из Дакара — отдельное расписание (не проверялось)."
+  },
+  "p002": {
+   "name": "Maison des Esclaves (Дом рабов)",
+   "kind": "hours",
+   "hours": "Вт–Вс 10:30–12:00 и 15:00–18:00, Пн выходной",
+   "sources": [
+    "https://www.petitfute.com/v37476-ile-de-goree/c1173-visites-points-d-interet/c958-musee/362436-maison-des-esclaves.html",
+    "https://que-faire-senegal.com/maison-des-esclaves-goree/",
+    "https://www.routard.com/fr/guide/afrique/senegal/dakar/ile-de-goree/maison-des-esclaves"
+   ],
+   "note": "Petit Futé и QFS совпадают; ilove-senegal.com даёт чуть иначе (14:30; Пт с 15:00). На официальном сайте maisondesesclaves.org часов нет."
+  },
+  "p003": {
+   "name": "Fort d’Estrées (исторический музей Сенегала)",
+   "kind": "hours",
+   "hours": "Вт–Вс 10:30–16:30, Пн выходной",
+   "sources": [
+    "https://musee-historiquedusenegal.sn/venir-au-musee",
+    "https://www.petitfute.com/v37476-ile-de-goree/c1173-visites-points-d-interet/c958-musee/635044-musee-historique-de-goree.html"
+   ],
+   "note": "Официальный сайт музея."
+  },
+  "p004": {
+   "name": "Musée des Civilisations noires",
+   "kind": "hours",
+   "hours": "Вт–Вс 10:00–19:00, Пн выходной",
+   "sources": [
+    "https://mcn-sn.com/",
+    "https://www.petitfute.com/v37475-dakar/c1173-visites-points-d-interet/c958-musee/1764145-musee-des-civilisations-noires.html"
+   ],
+   "note": "Официальный сайт музея. На сайте есть пустая страница /fermeture-temporaire/ — перед визитом лучше позвонить +221 33 889 11 80."
+  },
+  "p005": {
+   "name": "Musée Théodore Monod (IFAN)",
+   "kind": "hours",
+   "hours": "Вт–Вс 9:00–17:00, Пн выходной",
+   "sources": [
+    "https://musee-monod.sn/",
+    "https://vjr221.sn/musee-theodore-monod-dart-africain-ifan-dakar/"
+   ],
+   "note": "Официальный сайт: на главной 9–17, на странице «Présentation» 9–18 — взято 9–17 (осторожный вариант)."
+  },
+  "p006": {
+   "name": "Monument de la Renaissance africaine",
+   "kind": "hours",
+   "hours": "Пн–Пт 9:00–19:30, Сб–Вс и праздники 9:00–19:45",
+   "sources": [
+    "https://monumentrenaissanceafricaine.com/tarifs-horaires/",
+    "https://vivreausenegal.fr/voyage/dakar/monument-renaissance-africaine"
+   ],
+   "note": "Официальная страница «Тарифы и часы». Другие страницы того же сайта дают 9:00–18:30; лифт/музей работают «по техобслуживанию»; эспланада в свободном доступе."
+  },
+  "p007": {
+   "name": "Phare des Mamelles (маяк Мамель)",
+   "kind": "hours",
+   "hours": "Вт–Вс 10:00–18:00, Пн выходной (музей маяка)",
+   "sources": [
+    "https://www.pharedesmamelles.sn/contentboxes/musee-histoire-section-1-horaires-tarifs/",
+    "https://www.pharedesmamelles.sn/musee-histoire/"
+   ],
+   "note": "Официальный сайт маяка; часы относятся к музею/маяку."
+  },
+  "p008": {
+   "name": "Mosquée de la Divinité",
+   "kind": null,
+   "hours": null,
+   "sources": [
+    "https://que-faire-senegal.com/mosquee-divinite/",
+    "https://www.mosqueedeladivinite.org/jumaa/"
+   ],
+   "note": "Действующая мечеть: часов визита для туристов нет; снаружи вид свободный, внутрь — по договорённости вне молитв (QFS)."
+  },
+  "p009": {
+   "name": "Grande mosquée de Dakar",
+   "kind": null,
+   "hours": null,
+   "sources": [
+    "https://que-faire-senegal.com/grande-mosquee-dakar/"
+   ],
+   "note": "Действующая мечеть: официальных часов для немусульман нет."
+  },
+  "p010": {
+   "name": "Place de l’Indépendance",
+   "kind": "open",
+   "hours": "Открытая площадь — свободный доступ",
+   "sources": [],
+   "note": "Городская площадь без ворот."
+  },
+  "p011": {
+   "name": "Cathédrale du Souvenir africain",
+   "kind": null,
+   "hours": null,
+   "sources": [
+    "https://senlocal.com/blog/cathedrale-souvenir-africain-dakar",
+    "https://tourisme.sn/destination/dakar/cathedrale-dakar/"
+   ],
+   "note": "Подтверждённых часов нет (в одном источнике «8–18» без подтверждения); известны только часы месс."
+  },
+  "p012": {
+   "name": "Marché Kermel",
+   "kind": "hours",
+   "hours": "Пн–Сб 8:00–15:00, Вс выходной (ориентировочно)",
+   "sources": [
+    "https://www.petitfute.com/v37475-dakar/c1173-visites-points-d-interet/c937-monuments/1190806-marche-kermel.html",
+    "https://senlocal.com/entreprises/marche-kermel"
+   ],
+   "note": "Petit Futé и Senlocal. Часть источников (Routard, агрегаторы) пишут о закрытии до 20:00 — график у рынка неофициальный."
+  },
+  "p013": {
+   "name": "Marché Sandaga",
+   "kind": "hours",
+   "hours": "Ежедневно ~7:30–19:30 (ориентировочно; торговля на улицах вокруг, крытый рынок на реконструкции)",
+   "sources": [
+    "https://www.seneguide.com/lieux/dakar/marche-sandaga",
+    "https://senlocal.com/blog/marche-sandaga-dakar-histoire-conseils"
+   ],
+   "note": "Официального графика нет; часы указаны в агрегаторах (Seneguide, Apple Maps)."
+  },
+  "p014": {
+   "name": "Village artisanal de Soumbédioune",
+   "kind": "hours",
+   "hours": "Ежедневно ~8:00–19:00 (ориентировочно, официального графика нет)",
+   "sources": [
+    "https://www.seneguide.com/lieux/dakar/marche-soumbedioune",
+    "https://www.woya.me/place/village-artisanal-de-soumbedioune-b21ab4f4-95f4-47d2-a67d-2762dd577e8c"
+   ],
+   "note": "Агрегаторы (Seneguide, Woya, Waze); основная активность утром и днём."
+  },
+  "p015": {
+   "name": "Marché Tilène",
+   "kind": "hours",
+   "hours": "Пн–Сб 7:30–23:00, Вс 9:30–20:00 (ориентировочно)",
+   "sources": [
+    "https://www.woya.me/place/marche-tilene-5ef0640e-a72c-42d9-8fdf-e139300d736d",
+    "https://fr.aroundus.com/p/172763361-marche-tilene"
+   ],
+   "note": "Агрегаторы (Woya, Aroundus); официального графика нет."
+  },
+  "p016": {
+   "name": "Pointe des Almadies",
+   "kind": "open",
+   "hours": "Открытая территория — свободный доступ, расписания нет",
+   "sources": [],
+   "note": "Пляж/мыс/приморский квартал без ограждения; по закону пляжи общедоступны, часов нет."
+  },
+  "p017": {
+   "name": "Plage de Ngor",
+   "kind": "open",
+   "hours": "Открытая территория — свободный доступ, расписания нет",
+   "sources": [],
+   "note": "Пляж/мыс/приморский квартал без ограждения; по закону пляжи общедоступны, часов нет."
+  },
+  "p018": {
+   "name": "Île de Ngor",
+   "kind": "hours",
+   "hours": "Остров открыт; пироги с пляжа Нгор ~10:00–19:00 (ориентировочно)",
+   "sources": [
+    "https://vivreausenegal.fr/voyage/dakar/ngor-almadies",
+    "https://lepetitjournal.com/dakar/a-voir-a-faire/decouverte-ile-ngor-3-minutes-dakar-75336"
+   ],
+   "note": "Часы — расписание перевозки пирогами; у острова (жилой посёлок) своих часов нет. Уточняйте время последнего возвращения."
+  },
+  "p019": {
+   "name": "Yoff (Йофф)",
+   "kind": "open",
+   "hours": "Открытая территория — свободный доступ, расписания нет",
+   "sources": [],
+   "note": "Пляж/мыс/приморский квартал без ограждения; по закону пляжи общедоступны, часов нет."
+  },
+  "p020": {
+   "name": "Parc national des îles de la Madeleine",
+   "kind": "hours",
+   "hours": "9:00–17:00, высадка с гидом парка и по разрешению; проверьте, разрешены ли визиты",
+   "sources": [
+    "https://senlocal.com/blog/iles-de-la-madeleine-dakar-pirogue-tarifs-horaires-et-ce-qu-on-y-voit",
+    "https://www.au-senegal.com/parc-de-la-madeleine,013.html?lang=fr",
+    "https://www.petitfute.com/v37479-iles-de-la-madeleine/c1173-visites-points-d-interet/c1213-office-de-tourisme/633088-parc-national-des-iles-de-la-madeleine.html"
+   ],
+   "note": "Часы у Senlocal и au-senegal.com; Petit Futé сообщает, что визиты приостанавливались после несчастного случая в 2019."
+  },
+  "p021": {
+   "name": "Parc de Hann",
+   "kind": "hours",
+   "hours": "Парк: ежедневно 7:30–20:00; зоопарк: Вт–Вс 10:00–12:30 и 15:00–20:00, Пн выходной",
+   "sources": [
+    "https://parcdehannsn.com/",
+    "https://parcdehannsn.com/preparer-ma-visite"
+   ],
+   "note": "Официальный сайт парка."
+  },
+  "p022": {
+   "name": "Anse Bernard",
+   "kind": "hours",
+   "hours": "Вход свободный; купание разрешено 9:00–19:00",
+   "sources": [
+    "https://www.seneplus.com/article/les-plages-interdites-dacces",
+    "https://lesoleil.sn/actualites/la-cartographie-des-plages-autorisees-et-interdites-au-senegal/",
+    "https://que-faire-senegal.com/anse-bernard-dakar/"
+   ],
+   "note": "Часы купания — по публикациям SenePlus и Le Soleil о разрешённых пляжах; вход бесплатный (QFS). Пляж без постоянной охраны."
+  },
+  "p023": {
+   "name": "Place du Souvenir africain",
+   "kind": "hours",
+   "hours": "Музей женщины на площади: Вт–Вс 10:00–18:30, Пн выходной",
+   "sources": [
+    "https://tourisme-dakar.com/musee-de-la-femme-henriette-bathily/",
+    "https://senlocal.com/entreprises/musee-de-la-femme-henriette-bathily"
+   ],
+   "note": "Часы относятся к музею Анриетт Батили на площади, не к самой площади."
+  },
+  "p024": {
+   "name": "Village des Arts de Dakar",
+   "kind": "hours",
+   "hours": "Ежедневно 9:00–19:00 (ориентировочно)",
+   "sources": [
+    "https://www.woya.me/place/village-des-arts-ed2a14b6-fe3c-45e1-9d7e-f29c0e6670ed",
+    "https://levillagedesartsdedakar.org/"
+   ],
+   "note": "Агрегаторы (Woya, Exa); галерея Л. С. Сенгора — Пн–Сб 9:00–17:00. Официальный сайт часов не публикует."
+  },
+  "p025": {
+   "name": "Chez Loutcha",
+   "kind": "hours",
+   "hours": "Пн–Сб 12:00–15:30 и 19:30–22:00, Вс выходной",
+   "sources": [
+    "https://www.tripadvisor.ca/Restaurant_Review-g293831-d810749-Reviews-Chez_Loutcha-Dakar_Dakar_Region.html",
+    "https://senlocal.com/entreprises/chez-loutcha"
+   ],
+   "note": "TripAdvisor и Senlocal."
+  },
+  "p026": {
+   "name": "Alkimia",
+   "kind": "hours",
+   "hours": "Пн–Чт 12:00–15:30 и 18:00–23:00; Пт 12:00–15:30 и 18:00–24:00; Сб только 18:00–24:00",
+   "sources": [
+    "https://alkimiadakar.com/contact"
+   ],
+   "note": "Официальный сайт («Heures d'ouvertures»). Про воскресенье на сайте ничего не сказано."
+  },
+  "p027": {
+   "name": "Rufisque (Старый Рюфиск)",
+   "kind": "na",
+   "hours": "Населённый пункт — общего режима работы нет",
+   "sources": [],
+   "note": "Город/посёлок: единого режима работы нет, часы относятся к отдельным объектам."
+  },
+  "p028": {
+   "name": "Lac Retba (Розовое озеро)",
+   "kind": "hours",
+   "hours": "Открытое место, билетов нет; ориентировочно днём 8:00–18:00",
+   "sources": [
+    "https://tourisme.sn/destination/lac-rose/",
+    "https://que-faire-senegal.com/lac-rose-dakar/"
+   ],
+   "note": "Tourisme.sn: официальных часов и касс нет, ориентир 8–18 по местным данным."
+  },
+  "p029": {
+   "name": "Village des Tortues (Noflaye)",
+   "kind": "hours",
+   "hours": "Ежедневно 9:00–18:00",
+   "sources": [
+    "https://www.petitfute.com/v57211-noflaye/c1173-visites-points-d-interet/c917-parc-animalier-aquarium/610622-le-village-des-tortues-du-senegal.html",
+    "https://yousenegal.com/fr/village-tortues-noflaye-sortie-famille-dakar/"
+   ],
+   "note": "Petit Futé и YouSenegal."
+  },
+  "p030": {
+   "name": "Désert de Lompoul",
+   "kind": null,
+   "hours": null,
+   "sources": [
+    "https://senlocal.com/blog/desert-lompoul-acces-campements-prix"
+   ],
+   "note": "Часов нет: лагеря работают по бронированию."
+  },
+  "p031": {
+   "name": "Kayar",
+   "kind": "na",
+   "hours": "Населённый пункт — общего режима работы нет",
+   "sources": [],
+   "note": "Город/посёлок: единого режима работы нет, часы относятся к отдельным объектам."
+  },
+  "p032": {
+   "name": "Toubab Dialaw",
+   "kind": "open",
+   "hours": "Открытая территория — свободный доступ, расписания нет",
+   "sources": [],
+   "note": "Пляж/мыс/приморский квартал без ограждения; по закону пляжи общедоступны, часов нет."
+  },
+  "p033": {
+   "name": "Saly Portudal",
+   "kind": "open",
+   "hours": "Открытая территория — свободный доступ, расписания нет",
+   "sources": [],
+   "note": "Пляж/мыс/приморский квартал без ограждения; по закону пляжи общедоступны, часов нет."
+  },
+  "p034": {
+   "name": "Somone (курорт)",
+   "kind": "open",
+   "hours": "Открытая территория — свободный доступ, расписания нет",
+   "sources": [],
+   "note": "Пляж/мыс/приморский квартал без ограждения; по закону пляжи общедоступны, часов нет."
+  },
+  "p035": {
+   "name": "Lagune et réserve de la Somone",
+   "kind": "hours",
+   "hours": "Прогулки на пироге по лагуне ежедневно 8:30–19:00 (ориентировочно)",
+   "sources": [
+    "https://ilove-senegal.com/guide-pratique-de-la-somone/",
+    "https://ilove-senegal.com/que-faire-a-la-somone/"
+   ],
+   "note": "Часы — пункт информации у парковки для лодочных прогулок; у самой лагуны/заказника отдельных часов нет."
+  },
+  "p036": {
+   "name": "Réserve de Bandia",
+   "kind": "hours",
+   "hours": "Ежедневно 8:00–18:00",
+   "sources": [
+    "https://www.reservedebandia.com/contact.html"
+   ],
+   "note": "Официальный сайт: «La réserve est ouverte tous les jours de 8h à 18h»."
+  },
+  "p037": {
+   "name": "Popenguine-Ndayane",
+   "kind": "na",
+   "hours": "Населённый пункт — общего режима работы нет",
+   "sources": [],
+   "note": "Город/посёлок: единого режима работы нет, часы относятся к отдельным объектам."
+  },
+  "p038": {
+   "name": "Réserve naturelle de Popenguine",
+   "kind": "hours",
+   "hours": "Ежедневно 8:00–18:00",
+   "sources": [
+    "https://www.petitfute.com/v57213-popenguine/c1173-visites-points-d-interet/c974-site-naturel/362503-reserve-naturelle-de-popenguine.html",
+    "https://www.birdingplaces.eu/en/birdingplaces/senegal/reserve-naturelle-de-popenguine"
+   ],
+   "note": "Petit Futé, Birdingplaces; бюро доступа — 8:00–17:00."
+  },
+  "p039": {
+   "name": "Basilique Notre-Dame de la Délivrance",
+   "kind": null,
+   "hours": null,
+   "sources": [
+    "https://christianedirectory.com/listing/basilica-our-lady-deliverance-popenguine/"
+   ],
+   "note": "Только каталог без официального источника («24/7» не подтверждено); известна лишь воскресная месса."
+  },
+  "p040": {
+   "name": "Joal-Fadiouth",
+   "kind": "open",
+   "hours": "Вход на остров и деревянный мост бесплатный, официального расписания нет",
+   "sources": [
+    "https://yousenegal.com/fr/joal-fadiouth-ile-aux-coquillages-acces-conseils/",
+    "https://que-faire-senegal.com/joal-fadiouth/"
+   ],
+   "note": "YouSenegal, QFS: вход бесплатный; платная только гид-экскурсия и пирога."
+  },
+  "p041": {
+   "name": "Palmarin",
+   "kind": "na",
+   "hours": "Населённый пункт — общего режима работы нет",
+   "sources": [],
+   "note": "Город/посёлок: единого режима работы нет, часы относятся к отдельным объектам."
+  },
+  "p042": {
+   "name": "Mbour",
+   "kind": "na",
+   "hours": "Населённый пункт — общего режима работы нет",
+   "sources": [],
+   "note": "Город/посёлок: единого режима работы нет, часы относятся к отдельным объектам."
+  },
+  "p043": {
+   "name": "Accrobaobab",
+   "kind": "hours",
+   "hours": "Вт–Вс 8:00–19:00, Пн выходной",
+   "sources": [
+    "https://www.accro-baobab.com/?lang=fr",
+    "https://senlocal.com/entreprises/accrobaobab-adventure-sindia"
+   ],
+   "note": "Официальный сайт; открыт и в праздники."
+  },
+  "p044": {
+   "name": "Nianing",
+   "kind": "open",
+   "hours": "Открытая территория — свободный доступ, расписания нет",
+   "sources": [],
+   "note": "Пляж/мыс/приморский квартал без ограждения; по закону пляжи общедоступны, часов нет."
+  },
+  "p045": {
+   "name": "Guéréo",
+   "kind": "open",
+   "hours": "Открытая территория — свободный доступ, расписания нет",
+   "sources": [],
+   "note": "Пляж/мыс/приморский квартал без ограждения; по закону пляжи общедоступны, часов нет."
+  },
+  "p046": {
+   "name": "Delta du Saloum",
+   "kind": null,
+   "hours": null,
+   "sources": [
+    "https://que-faire-senegal.com/delta-du-sine-saloum/"
+   ],
+   "note": "Фиксированных часов нет, экскурсии по приливам и с местными гидами."
+  },
+  "p047": {
+   "name": "Mar Lodj",
+   "kind": "na",
+   "hours": "Населённый пункт — общего режима работы нет",
+   "sources": [],
+   "note": "Город/посёлок: единого режима работы нет, часы относятся к отдельным объектам."
+  },
+  "p048": {
+   "name": "Toubacouta",
+   "kind": "na",
+   "hours": "Населённый пункт — общего режима работы нет",
+   "sources": [],
+   "note": "Город/посёлок: единого режима работы нет, часы относятся к отдельным объектам."
+  },
+  "p049": {
+   "name": "Ndangane Sambou",
+   "kind": "na",
+   "hours": "Населённый пункт — общего режима работы нет",
+   "sources": [],
+   "note": "Город/посёлок: единого режима работы нет, часы относятся к отдельным объектам."
+  },
+  "p050": {
+   "name": "Djifère",
+   "kind": "na",
+   "hours": "Населённый пункт — общего режима работы нет",
+   "sources": [],
+   "note": "Город/посёлок: единого режима работы нет, часы относятся к отдельным объектам."
+  },
+  "p051": {
+   "name": "Pointe de Sangomar",
+   "kind": null,
+   "hours": null,
+   "sources": [
+    "https://que-faire-senegal.com/djifere/",
+    "https://senlocal.com/entreprises/pointe-de-sangomar"
+   ],
+   "note": "Официальных часов нет: попасть можно только на пироге из Джифера/Пальмарена."
+  },
+  "p052": {
+   "name": "Réserve de Fathala",
+   "kind": null,
+   "hours": null,
+   "sources": [
+    "https://fathala.com/fr/activities/"
+   ],
+   "note": "Фиксированных публичных часов нет; активности по расписанию, нужно подтверждать в лодже."
+  },
+  "p053": {
+   "name": "Niodior",
+   "kind": "na",
+   "hours": "Населённый пункт — общего режима работы нет",
+   "sources": [],
+   "note": "Город/посёлок: единого режима работы нет, часы относятся к отдельным объектам."
+  },
+  "p054": {
+   "name": "Dionewar",
+   "kind": "na",
+   "hours": "Населённый пункт — общего режима работы нет",
+   "sources": [],
+   "note": "Город/посёлок: единого режима работы нет, часы относятся к отдельным объектам."
+  },
+  "p055": {
+   "name": "Simal",
+   "kind": "na",
+   "hours": "Населённый пункт — общего режима работы нет",
+   "sources": [],
+   "note": "Город/посёлок: единого режима работы нет, часы относятся к отдельным объектам."
+  },
+  "p056": {
+   "name": "Cercles mégalithiques de Sine Ngayène",
+   "kind": null,
+   "hours": null,
+   "sources": [
+    "https://senlocal.com/entreprises/cercles-megalithiques-de-sine-ngayene"
+   ],
+   "note": "Надёжных часов нет; обычно доступно днём, сторож на месте."
+  },
+  "p057": {
+   "name": "Cercles mégalithiques de Wanar",
+   "kind": null,
+   "hours": null,
+   "sources": [
+    "https://plizio.com/en/senegal/sn-ka/stone-circles-of-wanar/",
+    "https://senlocal.com/entreprises/site-megalithique-de-wanar"
+   ],
+   "note": "Один местный каталог пишет 8–18, другие — без фиксированных часов; не подтверждено."
+  },
+  "p058": {
+   "name": "Kaolack",
+   "kind": "na",
+   "hours": "Населённый пункт — общего режима работы нет",
+   "sources": [],
+   "note": "Город/посёлок: единого режима работы нет, часы относятся к отдельным объектам."
+  },
+  "p059": {
+   "name": "Foundiougne",
+   "kind": "na",
+   "hours": "Населённый пункт — общего режима работы нет",
+   "sources": [],
+   "note": "Город/посёлок: единого режима работы нет, часы относятся к отдельным объектам."
+  },
+  "p060": {
+   "name": "Fatick",
+   "kind": "na",
+   "hours": "Населённый пункт — общего режима работы нет",
+   "sources": [],
+   "note": "Город/посёлок: единого режима работы нет, часы относятся к отдельным объектам."
+  },
+  "p061": {
+   "name": "Île de Saint-Louis",
+   "kind": "open",
+   "hours": "Остров-город — свободный доступ; музеи и рестораны — по своим часам",
+   "sources": [],
+   "note": "Открытый жилой остров; часы отдельных объектов — в их карточках."
+  },
+  "p062": {
+   "name": "Pont Faidherbe",
+   "kind": "open",
+   "hours": "Круглосуточно, без платы (мост открыт для пешеходов и транспорта)",
+   "sources": [
+    "https://senlocal.com/entreprises/pont-faidherbe",
+    "https://tourlandmarks.com/landmarks-faidherbe-bridge_saint-louis"
+   ],
+   "note": "Senlocal, Tourlandmarks: 24 ч/сут, без платы."
+  },
+  "p063": {
+   "name": "Guet Ndar",
+   "kind": "open",
+   "hours": "Рыбацкий квартал — свободный доступ",
+   "sources": [],
+   "note": "Жилой квартал без ограждения; официальных часов нет."
+  },
+  "p064": {
+   "name": "Parc national de la Langue de Barbarie",
+   "kind": "hours",
+   "hours": "Ежедневно 8:00–18:00",
+   "sources": [
+    "https://yousenegal.com/fr/parc-national-langue-de-barbarie-excursion-saint-louis/",
+    "https://www.worldontheway.fr/langue-de-barbarie-en-descendant-le-fleuve-senegal/"
+   ],
+   "note": "YouSenegal, World on the way; офис парка 7:00–18:00 (Petit Futé)."
+  },
+  "p065": {
+   "name": "Parc national des oiseaux du Djoudj",
+   "kind": "hours",
+   "hours": "Ежедневно 8:00–18:00; в сезон дождей часто закрыт (основной сезон ноябрь–июнь)",
+   "sources": [
+    "https://www.saintlouisdusenegal.com/parc-du-djoudj/",
+    "https://tourisme-dakar.com/parc-national-des-oiseaux-de-djoudj",
+    "https://ilove-senegal.com/parc-national-du-djoudj-tout-savoir-avant-de-visiter/"
+   ],
+   "note": "Несколько туристических сайтов; ilove-senegal.com: от рассвета до заката."
+  },
+  "p066": {
+   "name": "Réserve de Gueumbeul",
+   "kind": "hours",
+   "hours": "Ежедневно ~8:00–18:30, кроме праздников",
+   "sources": [
+    "https://www.worldontheway.fr/reserve-de-gueumbeul-tortues-oryx-et-autres-animaux/",
+    "https://tourisme-dakar.com/reserve-de-guembeul"
+   ],
+   "note": "Часть источников называет закрытие в 19:00."
+  },
+  "p067": {
+   "name": "Musée de l’Aéropostale Jean Mermoz",
+   "kind": "hours",
+   "hours": "Пн–Сб 9:00–12:30 и 15:00–17:30, Вс выходной",
+   "sources": [
+    "https://www.petitfute.com/v37556-saint-louis/c1173-visites-points-d-interet/c958-musee/362455-musee-jean-mermoz.html",
+    "https://tourlandmarks.com/landmarks-jean-mermoz-museum_saint-louis"
+   ],
+   "note": "Petit Futé, Tourlandmarks."
+  },
+  "p068": {
+   "name": "Chez Dasso",
+   "kind": "hours",
+   "hours": "Пн–Сб 12:00–15:30 и 19:00–23:00; Вс — данные расходятся",
+   "sources": [
+    "https://www.petitfute.com/v37556-saint-louis/c1165-restaurants/c1031-cuisines-du-monde/c1032-cuisine-d-afrique/c31-restaurant-senegalais/1686733-chez-dasso.html",
+    "https://www.goafricaonline.com/sn/798617-chez-dasso",
+    "https://www.woya.me/place/chez-dasso-312d89b2-855e-49a0-8387-490e306e12d5"
+   ],
+   "note": "Petit Futé; про воскресенье GoAfricaOnline говорит «закрыто», Woya — «открыто»."
+  },
+  "p069": {
+   "name": "La Kora Chez Peggy",
+   "kind": "hours",
+   "hours": "Вт–Сб 11:30–15:00 и 18:00–23:30; Вс 18:00–23:30; Пн выходной",
+   "sources": [
+    "https://www.petitfute.com/v37556-saint-louis/c1165-restaurants/c4-cuisine-francaise/509413-la-kora-chez-peggy.html",
+    "https://www.tripadvisor.com/Restaurant_Review-g304072-d2072512-Reviews-La_Kora_Chez_Peggy-Saint_Louis_Saint_Louis_Region.html"
+   ],
+   "note": "Petit Futé, TripAdvisor."
+  },
+  "p070": {
+   "name": "Fort de Podor",
+   "kind": null,
+   "hours": null,
+   "sources": [
+    "https://senlocal.com/entreprises/fort-de-podor"
+   ],
+   "note": "Официальных часов нет, форт иногда закрыт; неофициально 9–18 (единственный источник)."
+  },
+  "p071": {
+   "name": "Lac de Guiers",
+   "kind": null,
+   "hours": null,
+   "sources": [],
+   "note": "Озеро; единого режима и официальных источников по часам не найдено."
+  },
+  "p072": {
+   "name": "Gandiol",
+   "kind": "na",
+   "hours": "Населённый пункт — общего режима работы нет",
+   "sources": [],
+   "note": "Город/посёлок: единого режима работы нет, часы относятся к отдельным объектам."
+  },
+  "p073": {
+   "name": "Louga",
+   "kind": "na",
+   "hours": "Населённый пункт — общего режима работы нет",
+   "sources": [],
+   "note": "Город/посёлок: единого режима работы нет, часы относятся к отдельным объектам."
+  },
+  "p074": {
+   "name": "Richard-Toll",
+   "kind": "na",
+   "hours": "Населённый пункт — общего режима работы нет",
+   "sources": [],
+   "note": "Город/посёлок: единого режима работы нет, часы относятся к отдельным объектам."
+  },
+  "p075": {
+   "name": "Ziguinchor",
+   "kind": "na",
+   "hours": "Населённый пункт — общего режима работы нет",
+   "sources": [],
+   "note": "Город/посёлок: единого режима работы нет, часы относятся к отдельным объектам."
+  },
+  "p076": {
+   "name": "Cap Skirring",
+   "kind": "open",
+   "hours": "Открытая территория — свободный доступ, расписания нет",
+   "sources": [],
+   "note": "Пляж/мыс/приморский квартал без ограждения; по закону пляжи общедоступны, часов нет."
+  },
+  "p077": {
+   "name": "Île de Carabane",
+   "kind": "open",
+   "hours": "Остров-деревня — свободный доступ, расписания нет",
+   "sources": [],
+   "note": "Жилая деревня; доступ — на лодке (расписание лодок не проверялось)."
+  },
+  "p078": {
+   "name": "Oussouye",
+   "kind": "na",
+   "hours": "Населённый пункт — общего режима работы нет",
+   "sources": [],
+   "note": "Город/посёлок: единого режима работы нет, часы относятся к отдельным объектам."
+  },
+  "p079": {
+   "name": "Enampore",
+   "kind": "na",
+   "hours": "Населённый пункт — общего режима работы нет",
+   "sources": [],
+   "note": "Город/посёлок: единого режима работы нет, часы относятся к отдельным объектам."
+  },
+  "p080": {
+   "name": "Pointe Saint-Georges",
+   "kind": null,
+   "hours": null,
+   "sources": [
+    "https://senegal-activities.com/pointe-saint-georges/"
+   ],
+   "note": "Доступ по тропе/пироге с гидом, фиксированных часов нет."
+  },
+  "p081": {
+   "name": "Diembéring",
+   "kind": "open",
+   "hours": "Открытая территория — свободный доступ, расписания нет",
+   "sources": [],
+   "note": "Пляж/мыс/приморский квартал без ограждения; по закону пляжи общедоступны, часов нет."
+  },
+  "p082": {
+   "name": "Kafountine",
+   "kind": "open",
+   "hours": "Открытая территория — свободный доступ, расписания нет",
+   "sources": [],
+   "note": "Пляж/мыс/приморский квартал без ограждения; по закону пляжи общедоступны, часов нет."
+  },
+  "p083": {
+   "name": "Cachouane",
+   "kind": "na",
+   "hours": "Населённый пункт — общего режима работы нет",
+   "sources": [],
+   "note": "Город/посёлок: единого режима работы нет, часы относятся к отдельным объектам."
+  },
+  "p084": {
+   "name": "Elinkine",
+   "kind": "na",
+   "hours": "Населённый пункт — общего режима работы нет",
+   "sources": [],
+   "note": "Город/посёлок: единого режима работы нет, часы относятся к отдельным объектам."
+  },
+  "p085": {
+   "name": "Mlomp",
+   "kind": "na",
+   "hours": "Населённый пункт — общего режима работы нет",
+   "sources": [],
+   "note": "Город/посёлок: единого режима работы нет, часы относятся к отдельным объектам."
+  },
+  "p086": {
+   "name": "Edioungou",
+   "kind": "na",
+   "hours": "Населённый пункт — общего режима работы нет",
+   "sources": [],
+   "note": "Город/посёлок: единого режима работы нет, часы относятся к отдельным объектам."
+  },
+  "p087": {
+   "name": "Kolda",
+   "kind": "na",
+   "hours": "Населённый пункт — общего режима работы нет",
+   "sources": [],
+   "note": "Город/посёлок: единого режима работы нет, часы относятся к отдельным объектам."
+  },
+  "p088": {
+   "name": "Sédhiou",
+   "kind": "na",
+   "hours": "Населённый пункт — общего режима работы нет",
+   "sources": [],
+   "note": "Город/посёлок: единого режима работы нет, часы относятся к отдельным объектам."
+  },
+  "p089": {
+   "name": "Parc national du Niokolo-Koba",
+   "kind": "hours",
+   "hours": "Сезон ≈15 дек–30 апр (в дождливый сезон закрыт); от рассвета до заката, гид обязателен",
+   "sources": [
+    "https://worldparksguide.com/fr/park/niokolo-koba-national-park/",
+    "https://senlocal.com/blog/parc-niokolo-koba-senegal-visite-saison-tarifs-guide-obligatoire-acces-tambacounda",
+    "https://kedougoutourisme.com/parc-national-niokolo-koba-guide-complet/"
+   ],
+   "note": "Сезонность по нескольким туристическим источникам; точные даты открытия каждый год уточняются."
+  },
+  "p090": {
+   "name": "Cascade de Dindéfélo",
+   "kind": null,
+   "hours": null,
+   "sources": [
+    "https://www.petitfute.com/v57244-dindefelo/c1173-visites-points-d-interet/c974-site-naturel/1687643-reserve-communautaire-de-dindefelo.html",
+    "https://dindefelo.org/guides/"
+   ],
+   "note": "Фиксированных часов нет: визит по записи с аккредитованным гидом."
+  },
+  "p091": {
+   "name": "Kédougou",
+   "kind": "na",
+   "hours": "Населённый пункт — общего режима работы нет",
+   "sources": [],
+   "note": "Город/посёлок: единого режима работы нет, часы относятся к отдельным объектам."
+  },
+  "p092": {
+   "name": "Iwol",
+   "kind": "na",
+   "hours": "Населённый пункт — общего режима работы нет",
+   "sources": [],
+   "note": "Город/посёлок: единого режима работы нет, часы относятся к отдельным объектам."
+  },
+  "p093": {
+   "name": "Ethiolo",
+   "kind": "na",
+   "hours": "Населённый пункт — общего режима работы нет",
+   "sources": [],
+   "note": "Город/посёлок: единого режима работы нет, часы относятся к отдельным объектам."
+  },
+  "p094": {
+   "name": "Salémata",
+   "kind": "na",
+   "hours": "Населённый пункт — общего режима работы нет",
+   "sources": [],
+   "note": "Город/посёлок: единого режима работы нет, часы относятся к отдельным объектам."
+  },
+  "p095": {
+   "name": "Bandafassi",
+   "kind": "na",
+   "hours": "Населённый пункт — общего режима работы нет",
+   "sources": [],
+   "note": "Город/посёлок: единого режима работы нет, часы относятся к отдельным объектам."
+  },
+  "p096": {
+   "name": "Tambacounda",
+   "kind": "na",
+   "hours": "Населённый пункт — общего режима работы нет",
+   "sources": [],
+   "note": "Город/посёлок: единого режима работы нет, часы относятся к отдельным объектам."
+  },
+  "p097": {
+   "name": "Fort Faidherbe de Bakel",
+   "kind": null,
+   "hours": null,
+   "sources": [
+    "https://senlocal.com/entreprises/fort-de-bakel"
+   ],
+   "note": "Форт занят префектурой; режим для туристов не опубликован (приём — Пн–Пт 8–17, но это часы учреждения)."
+  },
+  "p098": {
+   "name": "Grande mosquée de Touba",
+   "kind": null,
+   "hours": null,
+   "sources": [
+    "https://que-faire-senegal.com/grande-mosquee-de-touba/"
+   ],
+   "note": "Действующая мечеть: часов визита нет; дворы открыты, вход — по разрешению на месте."
+  },
+  "p099": {
+   "name": "Tivaouane",
+   "kind": null,
+   "hours": null,
+   "sources": [],
+   "note": "Святой город с мечетью и зауией; официальных часов визита не найдено."
+  },
+  "p100": {
+   "name": "Matam",
+   "kind": "na",
+   "hours": "Населённый пункт — общего режима работы нет",
+   "sources": [],
+   "note": "Город/посёлок: единого режима работы нет, часы относятся к отдельным объектам."
+  }
+ }
+}
