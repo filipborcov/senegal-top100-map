@@ -33,6 +33,18 @@
         <option value="order">Как в исходном списке</option>
       </select>
     </div>
+    <div class="score-filter">
+      <div class="score-filter-head">
+        <span id="scoreLabel" class="score-label">Баллы: 5 – 10</span>
+        <span id="shownCount" class="score-shown">Показано 100 из 100</span>
+        <button id="btnScoreReset" type="button" class="btn" disabled>Сбросить баллы</button>
+      </div>
+      <div class="range-slider" id="scoreSlider">
+        <div class="range-track" aria-hidden="true"><div class="range-fill" id="scoreFill"></div></div>
+        <input id="avgMin" type="range" min="50" max="100" step="1" value="50" aria-labelledby="scoreLabel" aria-label="Минимальный балл">
+        <input id="avgMax" type="range" min="50" max="100" step="1" value="100" aria-label="Максимальный балл">
+      </div>
+    </div>
     <div class="actions">
       <button id="btnHide" type="button" class="btn"></button>
       <button id="btnRestore" type="button" class="btn">Вернуть все</button>
