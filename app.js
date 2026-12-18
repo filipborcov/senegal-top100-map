@@ -325,7 +325,15 @@
   }
   updateScoreUi();
 
+  // Фильтр Local Guide: "all" | "only" | "without" (действует только в странах с оценкой Local Guide).
+  var lgMode = "all";
+  function passesLg(p) {
+    if (lgMode === "all" || !hasLocalGuide()) return true;
+    if (lgMode === "only") return p.localGuide != null;
+    return p.localGuide == null;
+  }
   function passes(p) {
+    if (!passesLg(p)) return false;
     if (fCat.value && p.category !== fCat.value) return false;
     if (fReg.value && p.region !== fReg.value) return false;
     var q = qEl.value.trim().toLowerCase();
@@ -1202,7 +1210,36 @@
     }
     updateSources();
     updateLocalGuideUi();
+    updateLgFilterUi();
   }
+  var lgFilterEl = $("lgFilter");
+  function updateLgFilterUi() {
+    if (!lgFilterEl) return;
+    var lg = hasLocalGuide();
+    if (!lg) lgMode = "all";
+    lgFilterEl.hidden = !lg;
+    if (!lg) return;
+    var withLg = PLACES.filter(function (p) { return p.localGuide != null; }).length;
+    var counts = { all: PLACES.length, only: withLg, without: PLACES.length - withLg };
+    var labels = { all: "Все", only: "Только Local Guide", without: "Без Local Guide" };
+    var btns = lgFilterEl.querySelectorAll(".lg-btn");
+    for (var i = 0; i < btns.length; i++) {
+      var m = btns[i].getAttribute("data-lg");
+      btns[i].innerHTML = labels[m] + ' <span class="n">' + counts[m] + "</span>";
+      btns[i].classList.toggle("on", m === lgMode);
+      btns[i].setAttribute("aria-pressed", m === lgMode ? "true" : "false");
+    }
+  }
+  if (lgFilterEl) {
+    lgFilterEl.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest(".lg-btn") : null;
+      if (!b || !lgFilterEl.contains(b)) return;
+      lgMode = b.getAttribute("data-lg") || "all";
+      updateLgFilterUi();
+      refreshAll();
+    });
+  }
+
   // Заголовок колонки «Рейтинги» и текст «Как считается среднее» для стран с оценкой Local Guide.
   var AVG_HOW_BASE = null;
   function updateLocalGuideUi() {
@@ -1228,6 +1265,7 @@
       loadState();
       selectedId = null;
       fCat.value = ""; fReg.value = ""; qEl.value = "";
+      lgMode = "all";
       fillFilterOptions();
       buildMarkers();
       renderCredits();
