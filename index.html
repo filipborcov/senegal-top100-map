@@ -12,10 +12,21 @@
 </head>
 <body>
 <div class="page">
+  <div class="country-bar panel">
+    <label for="countrySelect" class="country-label">Страна</label>
+    <select id="countrySelect" aria-label="Страна">
+      <option value="senegal">Сенегал</option>
+      <option value="togo">Того</option>
+      <option value="benin">Бенин</option>
+      <option value="yemen">Йемен (Сокотра)</option>
+      <option value="eritrea">Эритрея</option>
+    </select>
+  </div>
+
   <header class="top">
-    <h1>Топ-100 мест Сенегала</h1>
-    <p class="lead">Города, объекты ЮНЕСКО, пляжи, парки, деревни, рынки и рестораны. Карта OpenStreetMap с масштабом до уровня улиц. Стирайте лишнее — оставшиеся места можно скачать файлом для Maps.me.</p>
-    <div class="note warn"><b>Перед поездкой в Казаманс и на восток.</b> По советам UK FCDO (обновление 15 октября 2026) нужна особая осторожность в отдалённых районах у границ с Мали и Мавританией. В Казаманси вне основных туристических зон сохраняется риск столкновений и, по данным Госдепартамента США (4 декабря 2025), отдельных случаев бандитизма и мин. Основные курорты вроде Кап-Скирринга и Зигиншора в этих предупреждениях не названы, но перед поездкой сверьтесь с актуальными советами.</div>
+    <h1 id="pageTitle">Топ-100 мест Сенегала</h1>
+    <p class="lead" id="pageLead">Города, объекты ЮНЕСКО, пляжи, парки, деревни, рынки и рестораны. Карта OpenStreetMap с масштабом до уровня улиц. Стирайте лишнее — оставшиеся места можно скачать файлом для Maps.me.</p>
+    <div class="note warn" id="senegalWarn"><b>Перед поездкой в Казаманс и на восток.</b> По советам UK FCDO (обновление 15 октября 2026) нужна особая осторожность в отдалённых районах у границ с Мали и Мавританией. В Казаманси вне основных туристических зон сохраняется риск столкновений и, по данным Госдепартамента США (4 декабря 2025), отдельных случаев бандитизма и мин. Основные курорты вроде Кап-Скирринга и Зигиншора в этих предупреждениях не названы, но перед поездкой сверьтесь с актуальными советами.</div>
   </header>
 
   <section class="panel toolbar" aria-label="Фильтры и действия">
@@ -63,7 +74,9 @@
 
   <section class="mapwrap">
     <div id="hereStatus" class="here-status" hidden role="status" aria-live="polite"></div>
-    <div id="map" role="application" aria-label="Карта Сенегала"></div>
+    <div id="map" role="application" aria-label="Карта Сенегала">
+      <div id="countryEmpty" class="country-empty" hidden></div>
+    </div>
     <aside id="card" class="card empty" aria-live="polite"></aside>
     <noscript><p class="note warn">Для карты нужен JavaScript.</p></noscript>
   </section>
