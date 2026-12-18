@@ -4,7 +4,10 @@ var OWNER = "filipborcov";
 var REPO = "senegal-top100-map";
 var FILE_PATH = "data/erased.json";
 var BRANCH = "main";
-var ID_RE = /^p\d{3}$/;
+var ID_RE = /^(?:p|tg|bj|ye|er)\d{3}$/;
+// Префикс id -> страна. «Вернуть все» без указания страны (старые клиенты) очищает только Сенегал.
+var COUNTRY_PREFIX = { senegal: "p", togo: "tg", benin: "bj", yemen: "ye", eritrea: "er" };
+function prefixOf(id) { var m = /^(p|tg|bj|ye|er)\d{3}$/.exec(id); return m ? m[1] : null; }
 var placeIdsCache = { ids: null, at: 0 };
 
 function token() {
@@ -52,24 +55,41 @@ async function loadPlaceIds() {
   if (placeIdsCache.ids && Date.now() - placeIdsCache.at < 5 * 60 * 1000) return placeIdsCache.ids;
   var fs = require("fs");
   var path = require("path");
-  var candidates = [
-    path.join(process.cwd(), "data/places.js"),
-    path.join(__dirname, "..", "data", "places.js")
-  ];
-  var src = null;
-  for (var i = 0; i < candidates.length; i++) {
-    try { src = fs.readFileSync(candidates[i], "utf8"); break; } catch (e) {}
+  function readLocal(name) {
+    var candidates = [
+      path.join(process.cwd(), "data", name),
+      path.join(__dirname, "..", "data", name)
+    ];
+    for (var i = 0; i < candidates.length; i++) {
+      try { return fs.readFileSync(candidates[i], "utf8"); } catch (e) {}
+    }
+    return null;
   }
-  if (!src) {
-    var r = await github("/repos/" + OWNER + "/" + REPO + "/contents/data/places.js?ref=" + BRANCH);
-    if (!r.ok) throw new Error("places");
+  async function readRemote(name) {
+    var r = await github("/repos/" + OWNER + "/" + REPO + "/contents/data/" + name + "?ref=" + BRANCH);
+    if (!r.ok) return null;
     var meta = await r.json();
-    src = Buffer.from(meta.content.replace(/\n/g, ""), "base64").toString("utf8");
+    return Buffer.from(String(meta.content || "").replace(/\n/g, ""), "base64").toString("utf8");
+  }
+  var src = readLocal("places.js");
+  if (!src) {
+    src = await readRemote("places.js");
+    if (!src) throw new Error("places");
   }
   var ids = new Set();
   var re = /"id":\s*"(p\d+)"/g, m;
   while ((m = re.exec(src))) ids.add(m[1]);
   if (!ids.size) throw new Error("places-empty");
+  // Остальные страны: data/<slug>-places.json (если файла нет, его id просто не принимаются).
+  var others = [["togo", "tg"], ["benin", "bj"], ["yemen", "ye"], ["eritrea", "er"]];
+  for (var j = 0; j < others.length; j++) {
+    var name = others[j][0] + "-places.json";
+    var txt = readLocal(name);
+    if (txt == null) { try { txt = await readRemote(name); } catch (e) { txt = null; } }
+    if (!txt) continue;
+    var re2 = new RegExp('"id":\\s*"(' + others[j][1] + '\\d{3})"', "g"), m2;
+    while ((m2 = re2.exec(txt))) ids.add(m2[1]);
+  }
   placeIdsCache = { ids: ids, at: Date.now() };
   return ids;
 }
@@ -176,8 +196,14 @@ module.exports = async function handler(req, res) {
         next = currentIds.filter(function (id) { return id !== body.id; });
         message = "Вернуть " + body.id + " [skip ci]";
       } else if (action === "restoreAll") {
-        next = [];
-        message = "Вернуть все стёртые места [skip ci]";
+        var cslug = body.country == null || body.country === "" ? "senegal" : body.country;
+        if (typeof cslug !== "string" || !Object.prototype.hasOwnProperty.call(COUNTRY_PREFIX, cslug)) {
+          return send(res, 400, { error: "Неизвестная страна." });
+        }
+        var pref = COUNTRY_PREFIX[cslug];
+        // Удаляем только id активной страны, стёртые места других стран остаются.
+        next = currentIds.filter(function (id) { return prefixOf(id) !== pref; });
+        message = (cslug === "senegal" ? "Вернуть все стёртые места" : "Вернуть все стёртые места: " + cslug) + " [skip ci]";
       } else if (action === "merge") {
         // Union-only: never drop IDs already in the repo list.
         next = unionIds(currentIds, body.ids, placeIds);
