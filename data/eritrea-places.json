@@ -18,7 +18,8 @@
     "photoAuthor": "John Beso",
     "photoLicense": "CC BY-SA 3.0",
     "photoLicenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-    "photoPage": "https://commons.wikimedia.org/wiki/File:Asmara_panorama,_Eritrea.jpg"
+    "photoPage": "https://commons.wikimedia.org/wiki/File:Asmara_panorama,_Eritrea.jpg",
+    "localGuide": 10
   },
   {
     "id": "er002",
@@ -39,7 +40,8 @@
     "photoAuthor": "sailko",
     "photoLicense": "CC BY-SA 3.0",
     "photoLicenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-    "photoPage": "https://commons.wikimedia.org/wiki/File:Fiat_tagliero,_08.JPG"
+    "photoPage": "https://commons.wikimedia.org/wiki/File:Fiat_tagliero,_08.JPG",
+    "localGuide": 10
   },
   {
     "id": "er003",
@@ -60,7 +62,8 @@
     "photoAuthor": "sailko",
     "photoLicense": "CC BY-SA 3.0",
     "photoLicenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-    "photoPage": "https://commons.wikimedia.org/wiki/File:Asmara,_cinema_impero,_07.JPG"
+    "photoPage": "https://commons.wikimedia.org/wiki/File:Asmara,_cinema_impero,_07.JPG",
+    "localGuide": 10
   },
   {
     "id": "er004",
@@ -81,7 +84,8 @@
     "photoAuthor": "sailko",
     "photoLicense": "CC BY-SA 3.0",
     "photoLicenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-    "photoPage": "https://commons.wikimedia.org/wiki/File:Asmara,_cattedrale_cattolica,_01.JPG"
+    "photoPage": "https://commons.wikimedia.org/wiki/File:Asmara,_cattedrale_cattolica,_01.JPG",
+    "localGuide": 10
   },
   {
     "id": "er005",
@@ -102,7 +106,8 @@
     "photoAuthor": "sailko",
     "photoLicense": "CC BY-SA 3.0",
     "photoLicenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-    "photoPage": "https://commons.wikimedia.org/wiki/File:Asmara,_cattedrale_ortodossa_04.JPG"
+    "photoPage": "https://commons.wikimedia.org/wiki/File:Asmara,_cattedrale_ortodossa_04.JPG",
+    "localGuide": null
   },
   {
     "id": "er006",
@@ -123,7 +128,8 @@
     "photoAuthor": "David Stanley from Nanaimo, Canada",
     "photoLicense": "CC BY 2.0",
     "photoLicenseUrl": "https://creativecommons.org/licenses/by/2.0",
-    "photoPage": "https://commons.wikimedia.org/wiki/File:Great_Mosque_(8351473351).jpg"
+    "photoPage": "https://commons.wikimedia.org/wiki/File:Great_Mosque_(8351473351).jpg",
+    "localGuide": 10
   },
   {
     "id": "er007",
@@ -144,7 +150,8 @@
     "photoAuthor": "sailko",
     "photoLicense": "CC BY-SA 3.0",
     "photoLicenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-    "photoPage": "https://commons.wikimedia.org/wiki/File:Asmara,_teatro_d%27opera,_03.JPG"
+    "photoPage": "https://commons.wikimedia.org/wiki/File:Asmara,_teatro_d%27opera,_03.JPG",
+    "localGuide": 10
   },
   {
     "id": "er008",
@@ -165,7 +172,8 @@
     "photoAuthor": "Clay Gilliland from Chandler, U.S.A.",
     "photoLicense": "CC BY-SA 2.0",
     "photoLicenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-    "photoPage": "https://commons.wikimedia.org/wiki/File:Steam_Railway_excursion_from_Asmara,_Eritrea_(30145252563).jpg"
+    "photoPage": "https://commons.wikimedia.org/wiki/File:Steam_Railway_excursion_from_Asmara,_Eritrea_(30145252563).jpg",
+    "localGuide": null
   },
   {
     "id": "er009",
@@ -186,7 +194,8 @@
     "photoAuthor": "sailko",
     "photoLicense": "CC BY-SA 3.0",
     "photoLicenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-    "photoPage": "https://commons.wikimedia.org/wiki/File:Asmara,_museo_nazionale,_ingresso.JPG"
+    "photoPage": "https://commons.wikimedia.org/wiki/File:Asmara,_museo_nazionale,_ingresso.JPG",
+    "localGuide": null
   },
   {
     "id": "er010",
@@ -207,7 +216,8 @@
     "photoAuthor": "Clay Gilliland from Chandler, U.S.A.",
     "photoLicense": "CC BY-SA 2.0",
     "photoLicenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-    "photoPage": "https://commons.wikimedia.org/wiki/File:The_%22Tank_Graveyard%22_Asmara,_Eritrea_(30479695820).jpg"
+    "photoPage": "https://commons.wikimedia.org/wiki/File:The_%22Tank_Graveyard%22_Asmara,_Eritrea_(30479695820).jpg",
+    "localGuide": 10
   },
   {
     "id": "er011",
@@ -228,7 +238,8 @@
     "photoAuthor": "sailko",
     "photoLicense": "CC BY-SA 3.0",
     "photoLicenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-    "photoPage": "https://commons.wikimedia.org/wiki/File:Asmara,_cinema_roma,_03.JPG"
+    "photoPage": "https://commons.wikimedia.org/wiki/File:Asmara,_cinema_roma,_03.JPG",
+    "localGuide": null
   },
   {
     "id": "er012",
@@ -244,7 +255,8 @@
     "hours": null,
     "hoursKind": null,
     "coarse": false,
-    "photo": false
+    "photo": false,
+    "localGuide": null
   },
   {
     "id": "er013",
@@ -265,7 +277,8 @@
     "photoAuthor": "Unknown author.",
     "photoLicense": "CC BY-SA 1.0",
     "photoLicenseUrl": "https://creativecommons.org/licenses/by-sa/1.0",
-    "photoPage": "https://commons.wikimedia.org/wiki/File:Kidanemhret_Catholic_Church,_Asmara,_Eritrea.jpg"
+    "photoPage": "https://commons.wikimedia.org/wiki/File:Kidanemhret_Catholic_Church,_Asmara,_Eritrea.jpg",
+    "localGuide": null
   },
   {
     "id": "er014",
@@ -286,7 +299,8 @@
     "photoAuthor": "Awet Amine",
     "photoLicense": "CC0",
     "photoLicenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
-    "photoPage": "https://commons.wikimedia.org/wiki/File:Freedom_Street_(%E1%8C%8E%E1%8B%B0%E1%8A%93_%E1%88%93%E1%88%AD%E1%8A%90%E1%89%B5).jpg"
+    "photoPage": "https://commons.wikimedia.org/wiki/File:Freedom_Street_(%E1%8C%8E%E1%8B%B0%E1%8A%93_%E1%88%93%E1%88%AD%E1%8A%90%E1%89%B5).jpg",
+    "localGuide": 10
   },
   {
     "id": "er015",
@@ -307,7 +321,8 @@
     "photoAuthor": "David Stanley from Nanaimo, Canada",
     "photoLicense": "CC BY 2.0",
     "photoLicenseUrl": "https://creativecommons.org/licenses/by/2.0",
-    "photoPage": "https://commons.wikimedia.org/wiki/File:Central_Market_(8352535920).jpg"
+    "photoPage": "https://commons.wikimedia.org/wiki/File:Central_Market_(8352535920).jpg",
+    "localGuide": null
   },
   {
     "id": "er016",
@@ -328,7 +343,8 @@
     "photoAuthor": "Mheidegger",
     "photoLicense": "CC BY-SA 4.0",
     "photoLicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "photoPage": "https://commons.wikimedia.org/wiki/File:Medebar_Market_in_Asmara_2024_(1).jpg"
+    "photoPage": "https://commons.wikimedia.org/wiki/File:Medebar_Market_in_Asmara_2024_(1).jpg",
+    "localGuide": 10
   },
   {
     "id": "er017",
@@ -349,7 +365,8 @@
     "photoAuthor": "Sailko",
     "photoLicense": "CC BY 3.0",
     "photoLicenseUrl": "https://creativecommons.org/licenses/by/3.0",
-    "photoPage": "https://commons.wikimedia.org/wiki/File:Asmara,_bar_zilli_01.JPG"
+    "photoPage": "https://commons.wikimedia.org/wiki/File:Asmara,_bar_zilli_01.JPG",
+    "localGuide": null
   },
   {
     "id": "er018",
@@ -365,7 +382,8 @@
     "hours": null,
     "hoursKind": null,
     "coarse": false,
-    "photo": false
+    "photo": false,
+    "localGuide": null
   },
   {
     "id": "er019",
@@ -381,7 +399,8 @@
     "hours": null,
     "hoursKind": null,
     "coarse": false,
-    "photo": false
+    "photo": false,
+    "localGuide": null
   },
   {
     "id": "er020",
@@ -402,7 +421,8 @@
     "photoAuthor": "Reinhard Dietrich",
     "photoLicense": "CC0",
     "photoLicenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
-    "photoPage": "https://commons.wikimedia.org/wiki/File:Massawa_harbour.JPG"
+    "photoPage": "https://commons.wikimedia.org/wiki/File:Massawa_harbour.JPG",
+    "localGuide": 10
   },
   {
     "id": "er021",
@@ -423,7 +443,8 @@
     "photoAuthor": "David Stanley from Nanaimo, Canada",
     "photoLicense": "CC BY 2.0",
     "photoLicenseUrl": "https://creativecommons.org/licenses/by/2.0",
-    "photoPage": "https://commons.wikimedia.org/wiki/File:Old_City_of_Massawa_(8527950781).jpg"
+    "photoPage": "https://commons.wikimedia.org/wiki/File:Old_City_of_Massawa_(8527950781).jpg",
+    "localGuide": 10
   },
   {
     "id": "er022",
@@ -444,7 +465,8 @@
     "photoAuthor": "Reinhard Dietrich",
     "photoLicense": "CC0",
     "photoLicenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
-    "photoPage": "https://commons.wikimedia.org/wiki/File:Massawa_Palast_1.JPG"
+    "photoPage": "https://commons.wikimedia.org/wiki/File:Massawa_Palast_1.JPG",
+    "localGuide": null
   },
   {
     "id": "er023",
@@ -465,7 +487,8 @@
     "photoAuthor": "David Stanley from Nanaimo, Canada",
     "photoLicense": "CC BY 2.0",
     "photoLicenseUrl": "https://creativecommons.org/licenses/by/2.0",
-    "photoPage": "https://commons.wikimedia.org/wiki/File:Sheikh_Hanafi_Mosque_(8529064326).jpg"
+    "photoPage": "https://commons.wikimedia.org/wiki/File:Sheikh_Hanafi_Mosque_(8529064326).jpg",
+    "localGuide": null
   },
   {
     "id": "er024",
@@ -486,7 +509,8 @@
     "photoAuthor": "Mheidegger",
     "photoLicense": "CC BY 4.0",
     "photoLicenseUrl": "https://creativecommons.org/licenses/by/4.0",
-    "photoPage": "https://commons.wikimedia.org/wiki/File:Al_Sahaba_Mosque,_Massawa.jpg"
+    "photoPage": "https://commons.wikimedia.org/wiki/File:Al_Sahaba_Mosque,_Massawa.jpg",
+    "localGuide": null
   },
   {
     "id": "er025",
@@ -502,7 +526,8 @@
     "hours": "Открытая территория",
     "hoursKind": "open",
     "coarse": false,
-    "photo": false
+    "photo": false,
+    "localGuide": 10
   },
   {
     "id": "er026",
@@ -518,7 +543,8 @@
     "hours": "Открытая территория",
     "hoursKind": "open",
     "coarse": false,
-    "photo": false
+    "photo": false,
+    "localGuide": null
   },
   {
     "id": "er027",
@@ -539,7 +565,8 @@
     "photoAuthor": "Coordenação-Geral de Observação da Terra/INPE",
     "photoLicense": "CC BY-SA 2.0",
     "photoLicenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-    "photoPage": "https://commons.wikimedia.org/wiki/File:Dahlak_Archipelago,_Red_Sea.jpg"
+    "photoPage": "https://commons.wikimedia.org/wiki/File:Dahlak_Archipelago,_Red_Sea.jpg",
+    "localGuide": null
   },
   {
     "id": "er028",
@@ -560,7 +587,8 @@
     "photoAuthor": "Amod Photography",
     "photoLicense": "CC BY-SA 4.0",
     "photoLicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "photoPage": "https://commons.wikimedia.org/wiki/File:Coral_reef_on_Dahlak_Island_(Eritrea),_Red_Sea.jpg"
+    "photoPage": "https://commons.wikimedia.org/wiki/File:Coral_reef_on_Dahlak_Island_(Eritrea),_Red_Sea.jpg",
+    "localGuide": null
   },
   {
     "id": "er029",
@@ -576,7 +604,8 @@
     "hours": "Открытая территория",
     "hoursKind": "open",
     "coarse": true,
-    "photo": false
+    "photo": false,
+    "localGuide": null
   },
   {
     "id": "er030",
@@ -597,7 +626,8 @@
     "photoAuthor": "David Stanley from Nanaimo, Canada",
     "photoLicense": "CC BY 2.0",
     "photoLicenseUrl": "https://creativecommons.org/licenses/by/2.0",
-    "photoPage": "https://commons.wikimedia.org/wiki/File:Byzantine_Basilica_(8527948107).jpg"
+    "photoPage": "https://commons.wikimedia.org/wiki/File:Byzantine_Basilica_(8527948107).jpg",
+    "localGuide": null
   },
   {
     "id": "er031",
@@ -618,7 +648,8 @@
     "photoAuthor": "Reinhard Dietrich",
     "photoLicense": "CC0",
     "photoLicenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
-    "photoPage": "https://commons.wikimedia.org/wiki/File:Nefasit_2.JPG"
+    "photoPage": "https://commons.wikimedia.org/wiki/File:Nefasit_2.JPG",
+    "localGuide": 10
   },
   {
     "id": "er032",
@@ -639,7 +670,8 @@
     "photoAuthor": "Reinhard Dietrich",
     "photoLicense": "CC0",
     "photoLicenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
-    "photoPage": "https://commons.wikimedia.org/wiki/File:Ghinda_2.JPG"
+    "photoPage": "https://commons.wikimedia.org/wiki/File:Ghinda_2.JPG",
+    "localGuide": 10
   },
   {
     "id": "er033",
@@ -660,7 +692,8 @@
     "photoAuthor": "SBereket",
     "photoLicense": "CC BY-SA 3.0",
     "photoLicenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-    "photoPage": "https://commons.wikimedia.org/wiki/File:FILFIL_(Semenawi_Bahri_Mountain_Road.jpg"
+    "photoPage": "https://commons.wikimedia.org/wiki/File:FILFIL_(Semenawi_Bahri_Mountain_Road.jpg",
+    "localGuide": null
   },
   {
     "id": "er034",
@@ -681,7 +714,8 @@
     "photoAuthor": "Grullab",
     "photoLicense": "CC BY-SA 4.0",
     "photoLicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "photoPage": "https://commons.wikimedia.org/wiki/File:Debre_Bizen.jpg"
+    "photoPage": "https://commons.wikimedia.org/wiki/File:Debre_Bizen.jpg",
+    "localGuide": null
   },
   {
     "id": "er035",
@@ -702,7 +736,8 @@
     "photoAuthor": "Prof tpms",
     "photoLicense": "CC BY-SA 3.0",
     "photoLicenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-    "photoPage": "https://commons.wikimedia.org/wiki/File:Nakfa_Village.jpg"
+    "photoPage": "https://commons.wikimedia.org/wiki/File:Nakfa_Village.jpg",
+    "localGuide": null
   },
   {
     "id": "er036",
@@ -723,7 +758,8 @@
     "photoAuthor": "Mheidegger",
     "photoLicense": "CC BY 4.0",
     "photoLicenseUrl": "https://creativecommons.org/licenses/by/4.0",
-    "photoPage": "https://commons.wikimedia.org/wiki/File:Keren,_Eritrea,_2024.jpg"
+    "photoPage": "https://commons.wikimedia.org/wiki/File:Keren,_Eritrea,_2024.jpg",
+    "localGuide": 10
   },
   {
     "id": "er037",
@@ -744,7 +780,8 @@
     "photoAuthor": "SBereket",
     "photoLicense": "CC BY-SA 3.0",
     "photoLicenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-    "photoPage": "https://commons.wikimedia.org/wiki/File:Mariam_Dearit_Madonna_of_the_Baobab.jpg"
+    "photoPage": "https://commons.wikimedia.org/wiki/File:Mariam_Dearit_Madonna_of_the_Baobab.jpg",
+    "localGuide": 10
   },
   {
     "id": "er038",
@@ -765,7 +802,8 @@
     "photoAuthor": "David Stanley from Nanaimo, Canada",
     "photoLicense": "CC BY 2.0",
     "photoLicenseUrl": "https://creativecommons.org/licenses/by/2.0",
-    "photoPage": "https://commons.wikimedia.org/wiki/File:Camel_Market_(8384454240).jpg"
+    "photoPage": "https://commons.wikimedia.org/wiki/File:Camel_Market_(8384454240).jpg",
+    "localGuide": 10
   },
   {
     "id": "er039",
@@ -786,7 +824,8 @@
     "photoAuthor": "Mheidegger",
     "photoLicense": "CC BY 4.0",
     "photoLicenseUrl": "https://creativecommons.org/licenses/by/4.0",
-    "photoPage": "https://commons.wikimedia.org/wiki/File:Keren_War_Cemetery,_2024.jpg"
+    "photoPage": "https://commons.wikimedia.org/wiki/File:Keren_War_Cemetery,_2024.jpg",
+    "localGuide": null
   },
   {
     "id": "er040",
@@ -807,7 +846,8 @@
     "photoAuthor": "Mheidegger",
     "photoLicense": "CC BY 4.0",
     "photoLicenseUrl": "https://creativecommons.org/licenses/by/4.0",
-    "photoPage": "https://commons.wikimedia.org/wiki/File:Keren_Italian_War_Cemetery,_2024_(2).jpg"
+    "photoPage": "https://commons.wikimedia.org/wiki/File:Keren_Italian_War_Cemetery,_2024_(2).jpg",
+    "localGuide": null
   },
   {
     "id": "er041",
@@ -828,7 +868,8 @@
     "photoAuthor": "Sailko",
     "photoLicense": "CC BY 3.0",
     "photoLicenseUrl": "https://creativecommons.org/licenses/by/3.0",
-    "photoPage": "https://commons.wikimedia.org/wiki/File:Kohaito,_zona_dei_palazzi_axumiti_09.JPG"
+    "photoPage": "https://commons.wikimedia.org/wiki/File:Kohaito,_zona_dei_palazzi_axumiti_09.JPG",
+    "localGuide": null
   },
   {
     "id": "er042",
@@ -849,7 +890,8 @@
     "photoAuthor": "Sailko",
     "photoLicense": "CC BY 3.0",
     "photoLicenseUrl": "https://creativecommons.org/licenses/by/3.0",
-    "photoPage": "https://commons.wikimedia.org/wiki/File:Balaw_Kalaw_(metera),_stele_axumita_05.JPG"
+    "photoPage": "https://commons.wikimedia.org/wiki/File:Balaw_Kalaw_(metera),_stele_axumita_05.JPG",
+    "localGuide": null
   },
   {
     "id": "er043",
@@ -865,7 +907,8 @@
     "hours": "Открытая территория",
     "hoursKind": "open",
     "coarse": false,
-    "photo": false
+    "photo": false,
+    "localGuide": null
   },
   {
     "id": "er044",
@@ -886,7 +929,8 @@
     "photoAuthor": "Sailko",
     "photoLicense": "CC BY 3.0",
     "photoLicenseUrl": "https://creativecommons.org/licenses/by/3.0",
-    "photoPage": "https://commons.wikimedia.org/wiki/File:Adi_Keyh,_chiesa_di_san_giorgio.JPG"
+    "photoPage": "https://commons.wikimedia.org/wiki/File:Adi_Keyh,_chiesa_di_san_giorgio.JPG",
+    "localGuide": null
   },
   {
     "id": "er045",
@@ -907,7 +951,8 @@
     "photoAuthor": "Sailko",
     "photoLicense": "CC BY 3.0",
     "photoLicenseUrl": "https://creativecommons.org/licenses/by/3.0",
-    "photoPage": "https://commons.wikimedia.org/wiki/File:Massicci_nei_dintorni_di_senaf%C3%A9,_11.JPG"
+    "photoPage": "https://commons.wikimedia.org/wiki/File:Massicci_nei_dintorni_di_senaf%C3%A9,_11.JPG",
+    "localGuide": null
   },
   {
     "id": "er046",
@@ -928,7 +973,8 @@
     "photoAuthor": "Charles Fred",
     "photoLicense": "CC BY-SA 3.0",
     "photoLicenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-    "photoPage": "https://commons.wikimedia.org/wiki/File:Dekemhare.jpg"
+    "photoPage": "https://commons.wikimedia.org/wiki/File:Dekemhare.jpg",
+    "localGuide": null
   },
   {
     "id": "er047",
@@ -949,7 +995,8 @@
     "photoAuthor": "David Stanley from Nanaimo, Canada",
     "photoLicense": "CC BY 2.0",
     "photoLicenseUrl": "https://creativecommons.org/licenses/by/2.0",
-    "photoPage": "https://commons.wikimedia.org/wiki/File:Mendefera_Market_(8351469299).jpg"
+    "photoPage": "https://commons.wikimedia.org/wiki/File:Mendefera_Market_(8351469299).jpg",
+    "localGuide": null
   },
   {
     "id": "er048",
@@ -965,7 +1012,8 @@
     "hours": null,
     "hoursKind": null,
     "coarse": false,
-    "photo": false
+    "photo": false,
+    "localGuide": null
   },
   {
     "id": "er049",
@@ -986,7 +1034,8 @@
     "photoAuthor": "Charles  Fred",
     "photoLicense": "CC BY-SA 3.0",
     "photoLicenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
-    "photoPage": "https://commons.wikimedia.org/wiki/File:Barentu.jpg"
+    "photoPage": "https://commons.wikimedia.org/wiki/File:Barentu.jpg",
+    "localGuide": null
   },
   {
     "id": "er050",
@@ -1007,6 +1056,7 @@
     "photoAuthor": "vxr7475",
     "photoLicense": "CC BY 3.0",
     "photoLicenseUrl": "https://creativecommons.org/licenses/by/3.0",
-    "photoPage": "https://commons.wikimedia.org/wiki/File:%D8%B5%D9%88%D8%B1%D8%A9_%D9%83%D9%86%D9%8A%D8%B3%D8%A9_%D9%81%D9%8A_%D8%B9%D8%B5%D8%A8_-_panoramio.jpg"
+    "photoPage": "https://commons.wikimedia.org/wiki/File:%D8%B5%D9%88%D8%B1%D8%A9_%D9%83%D9%86%D9%8A%D8%B3%D8%A9_%D9%81%D9%8A_%D8%B9%D8%B5%D8%A8_-_panoramio.jpg",
+    "localGuide": null
   }
 ]
