@@ -1,12 +1,35 @@
 (function () {
   "use strict";
-  var PLACES = window.PLACES || [];
+  var SENEGAL_PLACES = window.PLACES || [];
+  var PLACES = SENEGAL_PLACES;
   var PHOTOS = window.PHOTOS || {};
+
+  /* ---------- countries ---------- */
+  // bounds: [[south, west], [north, east]]; для Йемена восточная граница включает остров Сокотра.
+  var COUNTRIES = [
+    { slug: "senegal", label: "Сенегал", gen: "Сенегала", loc: "Сенегале", bounds: [[12.2, -17.7], [16.8, -11.3]] },
+    { slug: "togo", label: "Того", gen: "Того", loc: "Того", bounds: [[6.0, -0.15], [11.15, 1.81]] },
+    { slug: "benin", label: "Бенин", gen: "Бенина", loc: "Бенине", bounds: [[6.2, 0.77], [12.42, 3.85]] },
+    { slug: "yemen", label: "Йемен (Сокотра)", gen: "Йемена (Сокотра)", loc: "Йемене", bounds: [[11.95, 42.5], [19.0, 54.6]] },
+    { slug: "eritrea", label: "Эритрея", gen: "Эритреи", loc: "Эритрее", bounds: [[12.35, 36.43], [18.0, 43.15]] }
+  ];
+  var COUNTRY_BY_SLUG = {};
+  COUNTRIES.forEach(function (c) { COUNTRY_BY_SLUG[c.slug] = c; });
+  function countryFromUrl() {
+    var v = "";
+    try { v = (new URLSearchParams(window.location.search).get("country") || "").trim().toLowerCase(); } catch (e) {}
+    return COUNTRY_BY_SLUG[v] ? v : "senegal";
+  }
+  var countrySlug = countryFromUrl();
+  function country() { return COUNTRY_BY_SLUG[countrySlug]; }
+  function isSenegal() { return countrySlug === "senegal"; }
+
   var LS_KEY = "senegal-top100-struck-v1";
   var LS_HIDE = "senegal-top100-hide-struck-v1";
   var LS_SHOW_MAP = "senegal-top100-show-struck-map-v1";
   var LS_MIGRATED = "senegal-top100-erased-migrated-v1";
   var LS_AVG = "senegal-top100-avg-range-v1";
+  function lsKey(base) { return isSenegal() ? base : base + ":" + countrySlug; }
 
   var CATS = [
     { name: "Города", color: "#2f6fed", icon: "M4 21V9h7v12 M11 21V4h9v17 M3 21h18 M14 8h3 M14 12h3 M14 16h3 M6 12h2 M6 16h2" },
@@ -52,9 +75,14 @@
     return '<svg viewBox="0 0 24 24" fill="none" stroke="' + color + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + cat.icon + '"/></svg>';
   }
 
-  PLACES.forEach(function (p, i) { p.avg = avgOf(p); p.order = i; p.cat = CAT[p.category] || CATS[0]; });
+  SENEGAL_PLACES.forEach(function (p, i) { p.avg = avgOf(p); p.order = i; p.cat = CAT[p.category] || CATS[0]; });
   var BY_ID = {};
-  PLACES.forEach(function (p) { BY_ID[p.id] = p; });
+  function setCountryPlaces() {
+    PLACES = isSenegal() ? SENEGAL_PLACES : [];
+    BY_ID = {};
+    PLACES.forEach(function (p) { BY_ID[p.id] = p; });
+  }
+  setCountryPlaces();
 
   /* ---------- state ---------- */
   var struck = {};
@@ -62,27 +90,33 @@
   var showStruckOnMap = false;
   var SCORE_TENTHS_MIN = 50, SCORE_TENTHS_MAX = 100;
   var scoreMinT = SCORE_TENTHS_MIN, scoreMaxT = SCORE_TENTHS_MAX;
-  try { (JSON.parse(localStorage.getItem(LS_KEY) || "[]") || []).forEach(function (id) { if (BY_ID[id]) struck[id] = true; }); } catch (e) {}
-  try { hideStruck = localStorage.getItem(LS_HIDE) === "1"; } catch (e) {}
-  try { showStruckOnMap = localStorage.getItem(LS_SHOW_MAP) === "1"; } catch (e) {}
-  try {
-    var savedAvg = JSON.parse(localStorage.getItem(LS_AVG) || "null");
-    if (savedAvg && typeof savedAvg.min === "number" && typeof savedAvg.max === "number") {
-      var a = Math.round(savedAvg.min), b = Math.round(savedAvg.max);
-      if (a > b) { var tmp = a; a = b; b = tmp; }
-      if (a >= SCORE_TENTHS_MIN && b <= SCORE_TENTHS_MAX) { scoreMinT = a; scoreMaxT = b; }
-    }
-  } catch (e) {}
+  function loadState() {
+    struck = {}; hideStruck = false; showStruckOnMap = false;
+    scoreMinT = SCORE_TENTHS_MIN; scoreMaxT = SCORE_TENTHS_MAX;
+    try { (JSON.parse(localStorage.getItem(lsKey(LS_KEY)) || "[]") || []).forEach(function (id) { if (BY_ID[id]) struck[id] = true; }); } catch (e) {}
+    try { hideStruck = localStorage.getItem(lsKey(LS_HIDE)) === "1"; } catch (e) {}
+    try { showStruckOnMap = localStorage.getItem(lsKey(LS_SHOW_MAP)) === "1"; } catch (e) {}
+    try {
+      var savedAvg = JSON.parse(localStorage.getItem(lsKey(LS_AVG)) || "null");
+      if (savedAvg && typeof savedAvg.min === "number" && typeof savedAvg.max === "number") {
+        var a = Math.round(savedAvg.min), b = Math.round(savedAvg.max);
+        if (a > b) { var tmp = a; a = b; b = tmp; }
+        if (a >= SCORE_TENTHS_MIN && b <= SCORE_TENTHS_MAX) { scoreMinT = a; scoreMaxT = b; }
+      }
+    } catch (e) {}
+  }
+  loadState();
   function saveState() {
     try {
-      localStorage.setItem(LS_KEY, JSON.stringify(Object.keys(struck)));
-      localStorage.setItem(LS_HIDE, hideStruck ? "1" : "0");
-      localStorage.setItem(LS_SHOW_MAP, showStruckOnMap ? "1" : "0");
-      localStorage.setItem(LS_AVG, JSON.stringify({ min: scoreMinT, max: scoreMaxT }));
+      localStorage.setItem(lsKey(LS_KEY), JSON.stringify(Object.keys(struck)));
+      localStorage.setItem(lsKey(LS_HIDE), hideStruck ? "1" : "0");
+      localStorage.setItem(lsKey(LS_SHOW_MAP), showStruckOnMap ? "1" : "0");
+      localStorage.setItem(lsKey(LS_AVG), JSON.stringify({ min: scoreMinT, max: scoreMaxT }));
     } catch (e) {}
   }
   function struckIds() { return Object.keys(struck); }
   function applyErasedIds(ids, opts) {
+    if (!isSenegal()) return;
     opts = opts || {};
     var next = {};
     (ids || []).forEach(function (id) { if (BY_ID[id]) next[id] = true; });
@@ -136,9 +170,11 @@
     }, delay || 3000);
   }
   function syncErasedFromServer() {
+    if (!isSenegal()) return Promise.resolve();
     if (erasedSyncing) return Promise.resolve();
     erasedSyncing = true;
     return fetchErased().then(function (remote) {
+      if (!isSenegal()) return remote;
       var local = struckIds();
       var missing = local.filter(function (id) { return remote.indexOf(id) < 0; });
       // Не ставим флаг и remoteErasedReady до успешного merge, иначе локальные id могут не уйти на сервер.
@@ -157,6 +193,7 @@
       applyErasedIds(remote);
       return remote;
     }).catch(function () {
+      if (!isSenegal()) return;
       remoteErasedReady = false;
       erasedSyncAttempts += 1;
       if (erasedSyncAttempts === 1) {
@@ -177,16 +214,19 @@
   var fCat = $("fCat"), fReg = $("fReg"), fSort = $("fSort"), qEl = $("q");
   var avgMinEl = $("avgMin"), avgMaxEl = $("avgMax"), scoreFill = $("scoreFill");
   var scoreLabel = $("scoreLabel"), shownCountEl = $("shownCount"), btnScoreReset = $("btnScoreReset");
-  fCat.innerHTML = '<option value="">Все категории</option>' + CATS.map(function (c) {
-    var n = PLACES.filter(function (p) { return p.category === c.name; }).length;
-    return '<option value="' + esc(c.name) + '">' + esc(c.name) + " (" + n + ")</option>";
-  }).join("");
-  var regions = [];
-  PLACES.forEach(function (p) { if (regions.indexOf(p.region) < 0) regions.push(p.region); });
-  fReg.innerHTML = '<option value="">Все регионы</option>' + regions.map(function (r) {
-    var n = PLACES.filter(function (p) { return p.region === r; }).length;
-    return '<option value="' + esc(r) + '">' + esc(r) + " (" + n + ")</option>";
-  }).join("");
+  function fillFilterOptions() {
+    fCat.innerHTML = '<option value="">Все категории</option>' + CATS.map(function (c) {
+      var n = PLACES.filter(function (p) { return p.category === c.name; }).length;
+      return '<option value="' + esc(c.name) + '">' + esc(c.name) + " (" + n + ")</option>";
+    }).join("");
+    var regions = [];
+    PLACES.forEach(function (p) { if (regions.indexOf(p.region) < 0) regions.push(p.region); });
+    fReg.innerHTML = '<option value="">Все регионы</option>' + regions.map(function (r) {
+      var n = PLACES.filter(function (p) { return p.region === r; }).length;
+      return '<option value="' + esc(r) + '">' + esc(r) + " (" + n + ")</option>";
+    }).join("");
+  }
+  fillFilterOptions();
 
   function scoreIsDefault() { return scoreMinT === SCORE_TENTHS_MIN && scoreMaxT === SCORE_TENTHS_MAX; }
   function updateScoreUi() {
@@ -277,7 +317,7 @@
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
   }).addTo(map);
   var SENEGAL_BOUNDS = L.latLngBounds([12.2, -17.7], [16.8, -11.3]);
-  map.fitBounds(SENEGAL_BOUNDS);
+  map.fitBounds(L.latLngBounds(country().bounds[0], country().bounds[1]));
   L.control.scale({ imperial: false }).addTo(map);
 
   var cluster = L.markerClusterGroup({
@@ -512,6 +552,9 @@
   }
   function baseZ(p) { return Math.round((10 - p.avg) * 20); }
   function buildMarkers() {
+    cluster.clearLayers();
+    struckGroup.clearLayers();
+    markers = {};
     PLACES.forEach(function (p) {
       var m = L.marker([p.lat, p.lon], { icon: makeIcon(p), zIndexOffset: baseZ(p), title: p.name, keyboard: true, riseOnHover: false });
       m.on("click", function () { select(p.id, { fromMap: true }); });
@@ -665,6 +708,11 @@
   function renderList(list) {
     listEl.innerHTML = list.map(rowHtml).join("");
     $("empty").hidden = list.length > 0;
+    if (!list.length) {
+      $("empty").textContent = !PLACES.length && !isSenegal()
+        ? "Для страны «" + country().label + "» места пока не добавлены."
+        : "Ничего не найдено. Измените фильтры.";
+    }
     // show «ещё» only for clamped descriptions
     var ds = listEl.querySelectorAll(".ds");
     for (var i = 0; i < ds.length; i++) {
@@ -691,6 +739,7 @@
 
   /* ---------- struck handling ---------- */
   function toggleStruck(id) {
+    if (!isSenegal()) return;
     var was = !!struck[id];
     if (was) delete struck[id]; else struck[id] = true;
     saveState();
@@ -719,6 +768,7 @@
     });
   }
   $("btnRestore").addEventListener("click", function () {
+    if (!isSenegal()) return;
     var prev = struckIds();
     if (!prev.length) return;
     struck = {}; saveState(); refreshAll();
@@ -928,7 +978,9 @@
   function struckCount() { return Object.keys(struck).length; }
   function refreshAll() {
     var n = PLACES.length, s = struckCount();
-    $("counter").innerHTML = "Осталось <b>" + (n - s) + "</b> из " + n + " · стёрто <b>" + s + "</b>";
+    $("counter").innerHTML = !n && !isSenegal()
+      ? "Мест пока нет: список для страны «" + esc(country().label) + "» ещё не заполнен."
+      : "Осталось <b>" + (n - s) + "</b> из " + n + " · стёрто <b>" + s + "</b>";
     var namesEl = $("erasedNames");
     if (namesEl) {
       if (!s) { namesEl.hidden = true; namesEl.innerHTML = ""; }
@@ -970,11 +1022,11 @@
   function descFor(p) { return p.region + ". " + p.desc + " Среднее " + fmt1(p.avg) + "."; }
   $("dlKml").addEventListener("click", function () {
     var r = remaining();
-    var kml = '<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2">\n<Document>\n<name>Места Сенегала (' + r.length + ")</name>\n" +
+    var kml = '<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2">\n<Document>\n<name>Места ' + xml(country().gen) + ' (' + r.length + ')</name>\n' +
       r.map(function (p) {
         return "<Placemark><name>" + xml(p.name) + "</name><description>" + xml(descFor(p)) + "</description><Point><coordinates>" + p.lon + "," + p.lat + ",0</coordinates></Point></Placemark>";
       }).join("\n") + "\n</Document>\n</kml>\n";
-    download("senegal-places.kml", "application/vnd.google-earth.kml+xml", kml);
+    download((isSenegal() ? "senegal" : countrySlug) + "-places.kml", "application/vnd.google-earth.kml+xml", kml);
   });
   $("dlGpx").addEventListener("click", function () {
     var r = remaining();
@@ -982,7 +1034,7 @@
       r.map(function (p) {
         return '<wpt lat="' + p.lat + '" lon="' + p.lon + '"><name>' + xml(p.name) + "</name><desc>" + xml(descFor(p)) + "</desc></wpt>";
       }).join("\n") + "\n</gpx>\n";
-    download("senegal-places.gpx", "application/gpx+xml", gpx);
+    download((isSenegal() ? "senegal" : countrySlug) + "-places.gpx", "application/gpx+xml", gpx);
   });
   $("dlCsv").addEventListener("click", function () {
     var r = remaining();
@@ -990,7 +1042,7 @@
     var lines = ["name,latitude,longitude,region,category,tripadvisor,google,own,average,hours"].concat(r.map(function (p) {
       return [p.name, p.lat, p.lon, p.region, p.category, p.ta, p.google, p.own, p.avg, p.hours].map(q).join(",");
     }));
-    download("senegal-places.csv", "text/csv;charset=utf-8", "\ufeff" + lines.join("\n") + "\n");
+    download((isSenegal() ? "senegal" : countrySlug) + "-places.csv", "text/csv;charset=utf-8", "\ufeff" + lines.join("\n") + "\n");
   });
 
   /* ---------- credits list ---------- */
@@ -1000,11 +1052,77 @@
       ' · <a href="' + esc(p.photoPage) + '" target="_blank" rel="noopener">страница файла</a></li>';
   }).join("");
 
+  /* ---------- country selector ---------- */
+  var countrySelect = $("countrySelect");
+  var SENEGAL_LEAD = $("pageLead") ? $("pageLead").innerHTML : "";
+  function updateCountryUi() {
+    var c = country();
+    if (countrySelect) countrySelect.value = countrySlug;
+    var title = isSenegal() ? "Топ-100 мест Сенегала" : "Места: " + c.label;
+    if ($("pageTitle")) $("pageTitle").textContent = title;
+    document.title = isSenegal() ? "Топ-100 мест Сенегала — карта" : c.label + " — карта мест";
+    if ($("pageLead")) {
+      if (isSenegal()) $("pageLead").innerHTML = SENEGAL_LEAD;
+      else $("pageLead").textContent = "Карта " + c.gen + " (OpenStreetMap). Список мест для этой страны пока пуст — он будет заполнен позже.";
+    }
+    if ($("senegalWarn")) $("senegalWarn").hidden = !isSenegal();
+    if (mapEl) mapEl.setAttribute("aria-label", "Карта " + c.gen);
+    var ce = $("countryEmpty");
+    if (ce) {
+      ce.hidden = isSenegal();
+      ce.textContent = isSenegal() ? "" : c.label + ": места пока не добавлены";
+    }
+  }
+  function applyCountry(slug, opts) {
+    opts = opts || {};
+    if (!COUNTRY_BY_SLUG[slug]) slug = "senegal";
+    if (slug !== countrySlug) {
+      saveState(); // сохраняем состояние прежней страны под её собственными ключами
+      countrySlug = slug;
+      setCountryPlaces();
+      loadState();
+      selectedId = null;
+      fCat.value = ""; fReg.value = ""; qEl.value = "";
+      fillFilterOptions();
+      buildMarkers();
+      updateScoreUi();
+    }
+    updateCountryUi();
+    if (!opts.keepView) {
+      try { map.stop(); } catch (e) {}
+      map.invalidateSize();
+      map.fitBounds(L.latLngBounds(country().bounds[0], country().bounds[1]), { animate: false });
+    }
+    refreshAll();
+    if (isSenegal() && !remoteErasedReady) syncErasedFromServer();
+  }
+  function urlForCountry(slug) {
+    var url = new URL(window.location.href);
+    if (slug === "senegal") url.searchParams.delete("country");
+    else url.searchParams.set("country", slug);
+    return url.pathname + url.search + url.hash;
+  }
+  if (countrySelect) {
+    countrySelect.value = countrySlug;
+    countrySelect.addEventListener("change", function () {
+      var slug = COUNTRY_BY_SLUG[countrySelect.value] ? countrySelect.value : "senegal";
+      var next = urlForCountry(slug);
+      if (next !== window.location.pathname + window.location.search + window.location.hash) {
+        try { history.pushState({ country: slug }, "", next); } catch (e) {}
+      }
+      applyCountry(slug);
+    });
+  }
+  window.addEventListener("popstate", function () {
+    applyCountry(countryFromUrl());
+  });
+  updateCountryUi();
+
   refreshAll();
   syncErasedFromServer();
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden && !remoteErasedReady) scheduleErasedSync(300);
   });
   window.addEventListener("online", function () { scheduleErasedSync(300); });
-  window.__senegal = { map: map, cluster: cluster, markers: markers, select: select, places: PLACES, startHere: startHere, stopHere: stopHere, syncErasedFromServer: syncErasedFromServer, visiblePlaces: visiblePlaces, setScoreRange: setScoreRange, scoreRange: function () { return { min: scoreMinT / 10, max: scoreMaxT / 10, minTenths: scoreMinT, maxTenths: scoreMaxT }; }, hereState: function () { return { on: hereOn, watchId: hereWatchId, hasMarker: !!hereMarker, hasCircle: !!hereCircle, centered: hereCentered, highAccuracy: hereHighAccuracy, btn: ($("btnHere") || {}).textContent || "", status: ($("hereStatus") && !$("hereStatus").hidden) ? $("hereStatus").textContent : "", latlng: hereMarker ? hereMarker.getLatLng() : null }; } };
+  window.__senegal = { country: function () { return countrySlug; }, map: map, cluster: cluster, markers: markers, select: select, places: PLACES, startHere: startHere, stopHere: stopHere, syncErasedFromServer: syncErasedFromServer, visiblePlaces: visiblePlaces, setScoreRange: setScoreRange, scoreRange: function () { return { min: scoreMinT / 10, max: scoreMaxT / 10, minTenths: scoreMinT, maxTenths: scoreMaxT }; }, hereState: function () { return { on: hereOn, watchId: hereWatchId, hasMarker: !!hereMarker, hasCircle: !!hereCircle, centered: hereCentered, highAccuracy: hereHighAccuracy, btn: ($("btnHere") || {}).textContent || "", status: ($("hereStatus") && !$("hereStatus").hidden) ? $("hereStatus").textContent : "", latlng: hereMarker ? hereMarker.getLatLng() : null }; } };
 })();
