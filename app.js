@@ -67,6 +67,7 @@
     var v = [p.own];
     if (p.ta != null) v.push(p.ta * 2);
     if (p.google != null) v.push(p.google * 2);
+    if (p.localGuide != null) v.push(p.localGuide); // Local Guide уже по шкале 1–10
     var s = 0; v.forEach(function (x) { s += x; });
     return Math.round((s / v.length) * 10) / 10;
   }
@@ -657,8 +658,14 @@
     } else fallback();
   }
   function hoursText(p) { return p.hours ? p.hours : "нет данных"; }
+  // Столбик «Local Guide» показывается только если у текущей страны есть места с такой оценкой (сейчас — Эритрея).
+  function hasLocalGuide() {
+    return PLACES.some(function (x) { return x.localGuide != null; });
+  }
+  function localGuideText(p) { return p.localGuide != null ? fmtScore(p.localGuide) : "—"; }
+  function localGuideSuffix(p) { return hasLocalGuide() ? " · Local Guide " + localGuideText(p) : ""; }
   function ratingLine(p) {
-    return "TripAdvisor " + (p.ta != null ? fmt1(p.ta) : "—") + " · Google " + (p.google != null ? fmt1(p.google) : "—") + " · свой " + p.own;
+    return "TripAdvisor " + (p.ta != null ? fmt1(p.ta) : "—") + " · Google " + (p.google != null ? fmt1(p.google) : "—") + " · свой " + p.own + localGuideSuffix(p);
   }
   function renderCard() {
     var p = BY_ID[selectedId];
@@ -744,7 +751,7 @@
       '<div class="c2"><div class="rc">' + esc(p.region) + " · " + esc(p.category) + '</div><div class="ds">' + esc(p.desc) + '</div><div class="hrl' + (p.hours ? "" : " nodata") + '"><span class="k">Время работы:</span> ' + esc(hoursText(p)) + '</div><button class="more" type="button" data-act="more" hidden>ещё</button></div>' +
       '<div class="c3"><div class="avgv">' + fmt1(p.avg) + '</div>' +
       '<button class="btn" type="button" data-act="strike">' + (struck[p.id] ? "Вернуть" : "Стереть") + "</button>" +
-      '<div class="rt">TripAdvisor ' + (p.ta != null ? fmt1(p.ta) : "—") + " · Google " + (p.google != null ? fmt1(p.google) : "—") + " · свой " + p.own + "</div></div></div>";
+      '<div class="rt">TripAdvisor ' + (p.ta != null ? fmt1(p.ta) : "—") + " · Google " + (p.google != null ? fmt1(p.google) : "—") + " · свой " + p.own + localGuideSuffix(p) + "</div></div></div>";
   }
   function updateRowSelection() {
     var rows = listEl.querySelectorAll(".row");
@@ -1090,8 +1097,12 @@
   $("dlCsv").addEventListener("click", function () {
     var r = remaining();
     function q(v) { v = v == null ? "" : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
-    var lines = ["name,latitude,longitude,region,category,tripadvisor,google,own,average,hours"].concat(r.map(function (p) {
-      return [p.name, p.lat, p.lon, p.region, p.category, p.ta, p.google, p.own, p.avg, p.hours].map(q).join(",");
+    var lg = hasLocalGuide();
+    var lines = ["name,latitude,longitude,region,category,tripadvisor,google,own," + (lg ? "local_guide," : "") + "average,hours"].concat(r.map(function (p) {
+      var vals = [p.name, p.lat, p.lon, p.region, p.category, p.ta, p.google, p.own];
+      if (lg) vals.push(p.localGuide);
+      vals.push(p.avg, p.hours);
+      return vals.map(q).join(",");
     }));
     download(country().file + ".csv", "text/csv;charset=utf-8", "\ufeff" + lines.join("\n") + "\n");
   });
@@ -1190,6 +1201,20 @@
         : (!countryLoaded(countrySlug) ? c.label + ": загружаю места…" : c.label + ": места пока не добавлены"));
     }
     updateSources();
+    updateLocalGuideUi();
+  }
+  // Заголовок колонки «Рейтинги» и текст «Как считается среднее» для стран с оценкой Local Guide.
+  var AVG_HOW_BASE = null;
+  function updateLocalGuideUi() {
+    var lg = hasLocalGuide();
+    var head = $("ratingsHead");
+    if (head) head.textContent = lg ? "Рейтинги · Local Guide" : "Рейтинги";
+    var how = $("avgHowText");
+    if (!how) return;
+    if (AVG_HOW_BASE == null) AVG_HOW_BASE = how.textContent;
+    how.textContent = AVG_HOW_BASE + (lg
+      ? " Для " + country().gen + " добавлена оценка Local Guide (из 10) по маршруту местного туроператора Dahlak Travel & Tours: места из этого маршрута получают 10, остальные — прочерк. Если оценка Local Guide есть, она входит в среднее арифметическое наравне с остальными."
+      : "");
   }
   function applyCountry(slug, opts) {
     opts = opts || {};
