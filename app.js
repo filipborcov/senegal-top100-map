@@ -684,13 +684,18 @@
       return;
     }
     cardEl.className = "card";
-    var ph = p.photo && PHOTOS[p.id]
+    var hasPhoto = !!(p.photo && PHOTOS[p.id]);
+    var ph = hasPhoto
       ? '<div class="ph" role="img" aria-label="' + esc(p.name) + '" style="background-image:url(' + PHOTOS[p.id] + ')"></div>'
       : '<div class="ph" style="background:' + p.cat.color + '1f">' + iconSvg(p.cat, p.cat.color) + "</div>";
-    var credit = p.photo
-      ? 'Фото: ' + esc(p.photoAuthor || "автор указан на странице файла") + (p.photoLicense ? ", " + esc(p.photoLicense) : "") +
-        ' · <a href="' + esc(p.photoPage) + '" target="_blank" rel="noopener">страница файла</a>'
-      : "Фото нет — значок категории.";
+    // Фото в карточке — ссылка на страницу оригинала; авторство и лицензия показываются во всплывающей подсказке (title).
+    if (hasPhoto && p.photoPage) {
+      var credit = "Фото: " + (p.photoAuthor || "автор указан на странице файла") + (p.photoLicense ? ", " + p.photoLicense : "") + " — открыть оригинал";
+      ph = '<a class="ph-link" href="' + esc(p.photoPage) + '" target="_blank" rel="noopener" title="' + esc(credit) + '" aria-label="' + esc(p.name + ". " + credit) + '">' + ph + "</a>";
+    } else if (hasPhoto) {
+      var creditNoLink = "Фото: " + (p.photoAuthor || "автор указан на странице файла") + (p.photoLicense ? ", " + p.photoLicense : "");
+      ph = '<div class="ph-link" title="' + esc(creditNoLink) + '">' + ph + "</div>";
+    }
     var osm = "https://www.openstreetmap.org/?mlat=" + p.lat + "&mlon=" + p.lon + "#map=16/" + p.lat + "/" + p.lon;
     cardEl.innerHTML =
       '<button class="close" type="button" aria-label="Закрыть" data-act="close">×</button>' + ph +
@@ -706,7 +711,7 @@
       (p.coarse ? '<div class="rts">≈ — координаты приблизительные (центр территории).</div>' : "") +
       '<div class="btns"><button class="btn" type="button" data-act="strike">' + (struck[p.id] ? "Вернуть" : "Стереть") + "</button>" +
       '<a class="btn" href="' + osm + '" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">Открыть в OSM</a></div>' +
-      '<div class="credit">' + credit + "</div></div>";
+      "</div>";
     layoutMap();
   }
   function layoutMap() {

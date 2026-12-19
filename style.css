@@ -86,7 +86,10 @@ h2{margin:24px 0 8px;font-size:19px}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .card .gps code{font-size:13px;background:var(--bg);padding:3px 6px;border-radius:6px;overflow-wrap:anywhere}
 .card .btns{display:flex;flex-wrap:wrap;gap:6px}
-.card .credit{font-size:11px;color:var(--muted);margin-top:10px;overflow-wrap:anywhere}
+.card .ph-link{display:block;color:inherit;text-decoration:none}
+a.ph-link{cursor:pointer}
+a.ph-link:hover .ph{filter:brightness(1.06)}
+a.ph-link:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
 .card .close{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:18px;cursor:pointer;line-height:1}
 .hint{color:var(--muted);font-size:13px;margin:6px 2px 0}
 /* markers */
