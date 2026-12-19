@@ -672,9 +672,6 @@
   }
   function localGuideText(p) { return p.localGuide != null ? fmtScore(p.localGuide) : "—"; }
   function localGuideSuffix(p) { return hasLocalGuide() ? " · Local Guide " + localGuideText(p) : ""; }
-  function ratingLine(p) {
-    return "TripAdvisor " + (p.ta != null ? fmt1(p.ta) : "—") + " · Google " + (p.google != null ? fmt1(p.google) : "—") + " · свой " + p.own + localGuideSuffix(p);
-  }
   function renderCard() {
     var p = BY_ID[selectedId];
     if (!p) {
@@ -704,8 +701,6 @@
       '<div class="facts"><div class="fact" data-fact="score"><span class="k">Балл</span> <b>' + fmt1(p.avg) + '</b> / 10</div>' +
       '<div class="fact' + (p.hours ? "" : " nodata") + '" data-fact="hours"><span class="k">Время работы</span> <span class="v">' + esc(hoursText(p)) + "</span></div></div>" +
       '<p class="desc">' + esc(p.desc) + "</p>" +
-      '<div class="avg">' + fmt1(p.avg) + ' <span class="rts">среднее</span></div>' +
-      '<div class="rts">' + esc(ratingLine(p)) + "</div>" +
       '<div class="gps"><code class="mono">' + (p.coarse ? "≈ " : "") + gpsText(p) + '</code>' +
       '<button class="btn" type="button" data-act="copy">Копировать</button></div>' +
       (p.coarse ? '<div class="rts">≈ — координаты приблизительные (центр территории).</div>' : "") +
