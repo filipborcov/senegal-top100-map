@@ -215,3 +215,5 @@ html.map-fs .page,html.map-fs .mapwrap,html.map-fs .mapwrap.has-card{
 .lg-btn:hover{border-color:var(--accent)}
 .lg-btn.on{background:var(--accent);color:var(--accent-ink);font-weight:600}
 .lg-btn .n{opacity:.8;font-weight:400;margin-left:2px}
+.card h3 .card-name{cursor:text}
+.card h3 .card-erased{-webkit-user-select:none;user-select:none}
