@@ -696,7 +696,7 @@
     var osm = "https://www.openstreetmap.org/?mlat=" + p.lat + "&mlon=" + p.lon + "#map=16/" + p.lat + "/" + p.lon;
     cardEl.innerHTML =
       '<button class="close" type="button" aria-label="Закрыть" data-act="close">×</button>' + ph +
-      '<div class="body"><h3>' + esc(p.name) + (struck[p.id] ? " (стёрто)" : "") + "</h3>" +
+      '<div class="body"><h3><span class="card-name" title="Двойной клик выделяет название целиком">' + esc(p.name) + '</span>' + (struck[p.id] ? '<span class="card-erased"> (стёрто)</span>' : "") + "</h3>" +
       '<div class="meta"><span style="color:' + p.cat.color + '">●</span> ' + esc(p.region) + " · " + esc(p.category) + "</div>" +
       '<div class="facts"><div class="fact" data-fact="score"><span class="k">Балл</span> <b>' + fmt1(p.avg) + '</b> / 10</div>' +
       '<div class="fact' + (p.hours ? "" : " nodata") + '" data-fact="hours"><span class="k">Время работы</span> <span class="v">' + esc(hoursText(p)) + "</span></div></div>" +
@@ -717,6 +717,24 @@
       setTimeout(function () { map.invalidateSize(); }, 200);
     });
   }
+  // Двойной (и тройной) клик по названию в карточке выделяет ровно всё название места, без «(стёрто)» и соседних строк.
+  function selectCardName(nameEl) {
+    if (!nameEl || !nameEl.firstChild) return;
+    var range = document.createRange();
+    range.selectNodeContents(nameEl);
+    var sel = window.getSelection();
+    if (!sel) return;
+    sel.removeAllRanges();
+    sel.addRange(range);
+  }
+  cardEl.addEventListener("mousedown", function (e) {
+    if (e.detail < 2 || e.button !== 0) return;
+    var nameEl = e.target.closest ? e.target.closest(".card-name") : null;
+    if (!nameEl && e.target.closest && e.target.closest("h3")) nameEl = e.target.closest("h3").querySelector(".card-name");
+    if (!nameEl) return;
+    e.preventDefault(); // не даём браузеру выделить одно слово или весь блок
+    selectCardName(nameEl);
+  });
   cardEl.addEventListener("click", function (e) {
     var b = e.target.closest("[data-act]");
     if (!b) return;
