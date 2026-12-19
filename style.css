@@ -80,7 +80,6 @@ h2{margin:24px 0 8px;font-size:19px}
 .card .fact b{font-size:16px}
 .card .fact.nodata .v,.hrl.nodata{color:var(--muted);font-style:italic}
 .hrl{font-size:13px;margin-top:3px;overflow-wrap:anywhere}
-.card .avg{font-size:30px;font-weight:700;line-height:1}
 .card .rts{color:var(--muted);font-size:13px}
 .card .gps{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
