@@ -65,7 +65,7 @@ h2{margin:24px 0 8px;font-size:19px}
 .mapwrap{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);background:var(--panel)}
 .mapwrap.has-card{grid-template-columns:minmax(0,1fr) 340px}
 #map{height:min(72vh,680px);min-height:420px;width:100%;z-index:0;background:#dfe8ee}
-.card{display:none;position:relative;padding:0 0 12px;overflow:auto;max-height:min(72vh,680px);min-height:420px;border-left:1px solid var(--line);background:var(--panel)}
+.card{display:none;position:relative;padding:0 0 12px;overflow-y:auto;overflow-x:hidden;max-height:min(72vh,680px);min-height:420px;border-left:1px solid var(--line);background:var(--panel)}
 .mapwrap.has-card .card{display:block}
 .card.empty{display:none}
 .card .ph{width:100%;aspect-ratio:1/1;background:#e9edef center/cover no-repeat;display:flex;align-items:center;justify-content:center}
@@ -87,9 +87,8 @@ h2{margin:24px 0 8px;font-size:19px}
 .card .btns{display:flex;flex-wrap:wrap;gap:6px}
 .card .ph-link{display:block;color:inherit;text-decoration:none}
 a.ph-link{cursor:pointer}
-a.ph-link:hover .ph{filter:brightness(1.06)}
 a.ph-link:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
-.card .close{position:sticky;z-index:10;top:8px;float:right;margin:8px 8px -40px 0;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:18px;cursor:pointer;line-height:1}
+.card .close{position:absolute;z-index:10;top:8px;right:8px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:18px;cursor:pointer;line-height:1}
 .hint{color:var(--muted);font-size:13px;margin:6px 2px 0}
 /* markers */
 .mkwrap{background:none;border:0}
